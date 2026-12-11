@@ -1,6 +1,7 @@
 extends Control
 
 signal interaction_pressed
+signal attack_pressed
 
 const NOTE := "Se eu não voltar, deixe a válvula fechada. Leve o pequeno até onde o castelo respira."
 const PAPER := Color("#ead9bb")
@@ -20,6 +21,7 @@ var _objective := ""
 var _context := ""
 var _action := ""
 var _can_interact := false
+var _can_attack := true
 var _finished := false
 var _safe := Rect2()
 var _note_text: Label
@@ -54,6 +56,11 @@ func set_action(action: String, available: bool) -> void:
 		return
 	_action = action
 	_can_interact = available
+	queue_redraw()
+
+
+func set_attack_enabled(available: bool) -> void:
+	_can_attack = available
 	queue_redraw()
 
 
@@ -97,6 +104,10 @@ func _input(event: InputEvent) -> void:
 				if _can_interact:
 					interaction_pressed.emit()
 				get_viewport().set_input_as_handled()
+			elif event.position.distance_to(_attack_center()) <= BUTTON_RADIUS + 8.0:
+				if _can_attack:
+					attack_pressed.emit()
+				get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and event.index == _stick_finger:
 		_aim_stick(event.position)
 		get_viewport().set_input_as_handled()
@@ -132,6 +143,10 @@ func _button_center() -> Vector2:
 	return _safe.end - Vector2(58, 67)
 
 
+func _attack_center() -> Vector2:
+	return _button_center() - Vector2(102, 0)
+
+
 func _draw() -> void:
 	if _finished:
 		_draw_note()
@@ -161,12 +176,15 @@ func _draw() -> void:
 
 func _draw_keyboard() -> void:
 	var origin := Vector2(_safe.position.x, _safe.end.y - 38)
-	_panel(Rect2(origin, Vector2(289, 38)), Color("#151f2ae8"), Color("#60717b"))
+	_panel(Rect2(origin, Vector2(376, 38)), Color("#151f2ae8"), Color("#60717b"))
 	_text(origin + Vector2(13, 25), "WASD / setas", 14, PAPER, true)
 	_text(origin + Vector2(111, 25), "Mover", 14, MUTED)
 	draw_line(origin + Vector2(160, 9), origin + Vector2(160, 29), Color("#60717b"))
 	_text(origin + Vector2(172, 25), "E / Espaço", 14, PAPER, true)
 	_text(origin + Vector2(251, 25), "Usar", 14, MUTED)
+	draw_line(origin + Vector2(289, 9), origin + Vector2(289, 29), Color("#60717b"))
+	_text(origin + Vector2(301, 25), "F", 14, PAPER if _can_attack else MUTED, true)
+	_text(origin + Vector2(319, 25), "Atacar", 14, MUTED)
 	if _can_interact:
 		var action_pos := Vector2(size.x * 0.5 - 77, _safe.end.y - 66)
 		_panel(Rect2(action_pos, Vector2(154, 45)), Color("#1e2a35"), GOLD)
@@ -193,6 +211,14 @@ func _draw_touch() -> void:
 	draw_circle(button, 4.0, accent, true, -1.0, true)
 	var label := _action if _can_interact else "Interagir"
 	_center_text(button + Vector2(0, 58), label, 17, accent, true)
+
+	var attack := _attack_center()
+	var attack_accent := PAPER if _can_attack else MUTED
+	draw_circle(attack, BUTTON_RADIUS, Color("#182430ec"), true, -1.0, true)
+	draw_circle(attack, BUTTON_RADIUS, attack_accent, false, 2.0, true)
+	draw_line(attack + Vector2(-12, 12), attack + Vector2(12, -12), attack_accent, 3.0, true)
+	draw_line(attack + Vector2(-13, 2), attack + Vector2(-2, 13), attack_accent, 2.0, true)
+	_center_text(attack + Vector2(0, 58), "Atacar", 17, attack_accent, true)
 
 
 func _draw_note() -> void:

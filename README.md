@@ -1,23 +1,27 @@
 # Castle of Scales
 
-Protótipo de um Action RPG 2D top-down para iOS, em português. A primeira cena acontece na casa do guincho, enquanto os moradores do vale fogem da cheia em direção ao castelo e a ponte continua erguida. A sequência vai da entrada à leitura do bilhete de Mara. Combate, inventário e os demais capítulos ficam para etapas posteriores.
+Protótipo de um Action RPG 2D top-down para iOS, em português. A primeira cena acontece na casa do guincho, enquanto os moradores do vale fogem da cheia em direção ao castelo e a ponte continua erguida. A sequência vai da entrada à leitura do bilhete de Mara. Kiro pode usar a animação de ataque com espada durante a exploração. Dano, inventário e os demais capítulos ficam para etapas posteriores.
 
 ## Como jogar
 
-1. No **Godot 4.7.2 estável** (edição padrão), importe o arquivo `project.godot` pelo gerenciador de projetos.
+1. No **Godot 4.8 estável** (edição padrão), importe o arquivo `project.godot` pelo gerenciador de projetos.
 2. Abra o projeto e pressione **F5**. A casa do guincho é a cena principal.
-3. Caminhe até o ovo sobre o casaco de Mara e interaja. Depois do sopro azul de Brasa, contorne o suporte da alavanca, aproxime-se da inscrição luminosa na parede e interaja de novo. O bilhete fica aberto na tela final. Para rejogar, pare a execução e pressione F5 novamente.
+3. Caminhe até o ovo sobre o casaco de Mara e interaja. Brasa sai da casca, dá um sopro azul e desce da mesa para seguir Kiro. Contorne o suporte da alavanca, aproxime-se da inscrição luminosa na parede e interaja de novo. O bilhete fica aberto na tela final. Para rejogar, pare a execução e pressione F5 novamente.
 
-O projeto usa GDScript, renderizador Compatibility e arte provisória desenhada pelo Godot, com efeitos sonoros sintetizados. A área de jogo tem proporção 5:3, preservada quando a tela é mais larga, e permite as duas rotações horizontais em dispositivos móveis.
+O projeto usa GDScript e o renderizador Compatibility. Kiro usa sprites em pixel art, o cenário provisório é desenhado pelo Godot e os efeitos sonoros são sintetizados. A área de jogo tem proporção 5:3, preservada quando a tela é mais larga, e permite as duas rotações horizontais em dispositivos móveis.
 
 ## Controles
 
-| Plataforma | Mover em oito direções | Interagir |
-| --- | --- | --- |
-| Desktop | WASD ou setas | E ou Espaço |
-| iPhone | Arraste o controle virtual à esquerda | Toque no botão à direita |
+| Plataforma | Mover em oito direções | Interagir | Atacar |
+| --- | --- | --- | --- |
+| Desktop | WASD ou setas | E ou Espaço | F |
+| iPhone | Arraste o controle virtual à esquerda | Toque em Interagir | Toque em Atacar |
 
-A ação aparece quando o protagonista está ao alcance do ovo ou do bilhete. No desktop, `godot --path . -- --touch` permite exibir a interface tátil para inspeção.
+A ação de interação fica disponível quando Kiro está ao alcance do ovo ou do bilhete. No desktop, `godot --path . -- --touch` permite exibir a interface tátil para inspeção.
+
+## Estrutura do projeto
+
+As cenas ficam em `scenes/` e os scripts em `scripts/`. Os sprites de Kiro ficam em `assets/sprites/characters/kiro/`. No ataque, corpo, espada e luva usam a mesma célula de 64×64 e são desenhados nessa ordem. Os sprites de Brasa ficam em `assets/sprites/characters/dragao-bebe/`, com uma subpasta para cada animação. As outras categorias de sprites ficam em `assets/sprites/`. Música e efeitos sonoros têm pastas em `assets/audio/`, e fontes e shaders ficam em `assets/fonts/` e `assets/shaders/`.
 
 ## Verificado no Linux
 

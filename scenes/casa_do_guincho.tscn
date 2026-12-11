@@ -1,11 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://w202ghxl3yie"]
 
-[ext_resource type="Script" path="res://scripts/casa_do_guincho.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/protagonista.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/cenario.gd" id="3"]
-[ext_resource type="Script" path="res://scripts/objetos.gd" id="4"]
-[ext_resource type="Script" path="res://scripts/bilhete.gd" id="5"]
-[ext_resource type="Script" path="res://scripts/interface.gd" id="6"]
+[ext_resource type="Script" uid="uid://bs7kdksov6kje" path="res://scripts/casa_do_guincho.gd" id="1"]
+[ext_resource type="Script" uid="uid://dkucxc4m4wk6a" path="res://scripts/protagonista.gd" id="2"]
+[ext_resource type="Script" uid="uid://cjl5ng12foeuv" path="res://scripts/cenario.gd" id="3"]
+[ext_resource type="Script" uid="uid://cofe1kx8mivh8" path="res://scripts/objetos.gd" id="4"]
+[ext_resource type="Script" uid="uid://behst8hs618bu" path="res://scripts/bilhete.gd" id="5"]
+[ext_resource type="Script" uid="uid://1816yh788pnu" path="res://scripts/interface.gd" id="6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/kiro/kiro-64.png" id="7_kiro"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/kiro/ataque-espada/kiro-ataque-espada-64.png" id="8_espada"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/kiro/ataque-espada/kiro-ataque-mao-64.png" id="9_luva"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/dragao-bebe/eclosao/eclosao-sudeste.png" id="10_brasa"]
+[ext_resource type="Script" uid="uid://b7o6t7m8g4xg8" path="res://scripts/brasa.gd" id="11_seguir"]
 
 [sub_resource type="RectangleShape2D" id="WallHorizontal"]
 size = Vector2(1120, 34)
@@ -28,95 +33,145 @@ size = Vector2(99, 57)
 [sub_resource type="CircleShape2D" id="PlayerShape"]
 radius = 13.0
 
+[sub_resource type="CircleShape2D" id="BrasaShape"]
+radius = 8.0
+
 [sub_resource type="CircleShape2D" id="EggRange"]
 radius = 83.0
 
 [sub_resource type="CircleShape2D" id="NoteRange"]
 radius = 62.0
 
-[node name="CasaDoGuincho" type="Node2D"]
+[node name="CasaDoGuincho" type="Node2D" unique_id=225212828]
 script = ExtResource("1")
 
-[node name="Room" type="Node2D" parent="."]
+[node name="Room" type="Node2D" parent="." unique_id=1613674086]
 script = ExtResource("3")
 
-[node name="RoomBounds" type="StaticBody2D" parent="."]
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+
+[node name="RoomBounds" type="StaticBody2D" parent="." unique_id=343915896]
 collision_mask = 0
 
-[node name="North" type="CollisionShape2D" parent="RoomBounds"]
+[node name="North" type="CollisionShape2D" parent="RoomBounds" unique_id=226397652]
 position = Vector2(680, 218)
 shape = SubResource("WallHorizontal")
 
-[node name="South" type="CollisionShape2D" parent="RoomBounds"]
+[node name="South" type="CollisionShape2D" parent="RoomBounds" unique_id=2046191218]
 position = Vector2(680, 774)
 shape = SubResource("WallHorizontal")
 
-[node name="West" type="CollisionShape2D" parent="RoomBounds"]
+[node name="West" type="CollisionShape2D" parent="RoomBounds" unique_id=405100148]
 position = Vector2(122, 491)
 shape = SubResource("WallVertical")
 
-[node name="East" type="CollisionShape2D" parent="RoomBounds"]
+[node name="East" type="CollisionShape2D" parent="RoomBounds" unique_id=136996546]
 position = Vector2(1238, 491)
 shape = SubResource("WallVertical")
 
-[node name="Inscription" type="Node2D" parent="."]
-position = Vector2(824, 209)
+[node name="Inscription" type="Node2D" parent="." unique_id=855213233]
 z_index = 2
+position = Vector2(824, 209)
 script = ExtResource("5")
 
-[node name="Actors" type="Node2D" parent="."]
+[node name="Actors" type="Node2D" parent="." unique_id=1588111283]
 y_sort_enabled = true
 
-[node name="Winch" type="StaticBody2D" parent="Actors"]
+[node name="Winch" type="StaticBody2D" parent="Actors" unique_id=1467960431]
 position = Vector2(419, 413)
 collision_mask = 0
 script = ExtResource("4")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/Winch"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/Winch" unique_id=1483374647]
 position = Vector2(0, -25)
 shape = SubResource("WinchShape")
 
-[node name="Boiler" type="StaticBody2D" parent="Actors"]
+[node name="Boiler" type="StaticBody2D" parent="Actors" unique_id=982012283]
 position = Vector2(1066, 400)
 collision_mask = 0
 script = ExtResource("4")
 kind = 1
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/Boiler"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/Boiler" unique_id=1026490380]
 position = Vector2(0, -28)
 shape = SubResource("BoilerShape")
 
-[node name="EggTable" type="StaticBody2D" parent="Actors"]
+[node name="EggTable" type="StaticBody2D" parent="Actors" unique_id=111938130]
 position = Vector2(691, 431)
 collision_mask = 0
 script = ExtResource("4")
 kind = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/EggTable"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/EggTable" unique_id=1938019671]
 position = Vector2(0, -24)
 shape = SubResource("TableShape")
 
-[node name="Crates" type="StaticBody2D" parent="Actors"]
+[node name="Brasa" type="Sprite2D" parent="Actors/EggTable"]
+texture_filter = 1
+position = Vector2(0, -74)
+texture = ExtResource("10_brasa")
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 64)
+region_filter_clip_enabled = true
+
+[node name="Casca" type="Sprite2D" parent="Actors/EggTable"]
+visible = false
+texture_filter = 1
+position = Vector2(14, -61)
+texture = ExtResource("10_brasa")
+centered = false
+region_enabled = true
+region_rect = Rect2(366, 45, 11, 7)
+region_filter_clip_enabled = true
+
+[node name="Crates" type="StaticBody2D" parent="Actors" unique_id=2134098962]
 position = Vector2(284, 677)
 collision_mask = 0
 script = ExtResource("4")
 kind = 3
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/Crates"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/Crates" unique_id=1014741690]
 position = Vector2(0, -23)
 shape = SubResource("CratesShape")
 
-[node name="Protagonista" type="CharacterBody2D" parent="Actors"]
+[node name="Protagonista" type="CharacterBody2D" parent="Actors" unique_id=1550480556]
 position = Vector2(680, 695)
 collision_layer = 2
 motion_mode = 1
 script = ExtResource("2")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/Protagonista"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/Protagonista" unique_id=583057282]
 position = Vector2(0, -5)
 shape = SubResource("PlayerShape")
 
-[node name="Camera2D" type="Camera2D" parent="Actors/Protagonista"]
+[node name="Visual" type="Node2D" parent="Actors/Protagonista"]
+texture_filter = 1
+position = Vector2(-32, -58)
+
+[node name="Corpo" type="Sprite2D" parent="Actors/Protagonista/Visual"]
+texture = ExtResource("7_kiro")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 64, 64, 64)
+region_filter_clip_enabled = true
+
+[node name="Espada" type="Sprite2D" parent="Actors/Protagonista/Visual"]
+visible = false
+texture = ExtResource("8_espada")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 256, 64, 64)
+region_filter_clip_enabled = true
+
+[node name="Luva" type="Sprite2D" parent="Actors/Protagonista/Visual"]
+visible = false
+texture = ExtResource("9_luva")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 256, 64, 64)
+region_filter_clip_enabled = true
+
+[node name="Camera2D" type="Camera2D" parent="Actors/Protagonista" unique_id=980595194]
 position = Vector2(0, -40)
 limit_left = 65
 limit_top = 90
@@ -125,30 +180,50 @@ limit_bottom = 820
 position_smoothing_enabled = true
 position_smoothing_speed = 7.0
 
-[node name="EggRange" type="Area2D" parent="."]
+[node name="Brasa" type="CharacterBody2D" parent="Actors"]
+visible = false
+position = Vector2(769, 453)
+collision_layer = 0
+motion_mode = 1
+script = ExtResource("11_seguir")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/Brasa"]
+shape = SubResource("BrasaShape")
+
+[node name="Visual" type="Sprite2D" parent="Actors/Brasa"]
+texture_filter = 1
+region_enabled = true
+region_filter_clip_enabled = true
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="Actors/Brasa"]
+path_desired_distance = 4.0
+target_desired_distance = 4.0
+
+[node name="EggRange" type="Area2D" parent="." unique_id=96518297]
 position = Vector2(691, 415)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="EggRange"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EggRange" unique_id=1909167021]
 shape = SubResource("EggRange")
 
-[node name="NoteRange" type="Area2D" parent="."]
+[node name="NoteRange" type="Area2D" parent="." unique_id=1224579560]
 position = Vector2(824, 249)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="NoteRange"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NoteRange" unique_id=1726642712]
 shape = SubResource("NoteRange")
 
-[node name="Sound" type="AudioStreamPlayer" parent="."]
+[node name="Sound" type="AudioStreamPlayer" parent="." unique_id=26010694]
 volume_db = -5.0
 
-[node name="Interface" type="CanvasLayer" parent="."]
+[node name="Interface" type="CanvasLayer" parent="." unique_id=752512239]
 
-[node name="HUD" type="Control" parent="Interface"]
+[node name="HUD" type="Control" parent="Interface" unique_id=629198303]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

@@ -1,61 +1,127 @@
 @tool
 extends CharacterBody2D
 
+const IDLE := preload("res://assets/sprites/characters/kiro/kiro-64.png")
+const WALK := preload("res://assets/sprites/characters/kiro/caminhada/kiro-caminhada-64.png")
+const ATTACK := preload("res://assets/sprites/characters/kiro/ataque-espada/kiro-ataque-corpo-64.png")
 const SPEED := 222.0
+const CELL := 64
+const FRAMES_PER_ROW := 4
+const WALK_FPS := 8.0
+const DIRECTION_STEP := TAU / 8.0
+# Matches duracao_por_coluna_ms in kiro-ataque-poses.json.
+const ATTACK_FRAME_TIMES := [0.115, 0.145, 0.085, 0.160]
 
 var touch_direction := Vector2.ZERO
-var can_move := true
-var _facing := Vector2.UP
-var _stride := 0.0
+var can_move := true:
+	set(enabled):
+		can_move = enabled
+		if not enabled:
+			velocity = Vector2.ZERO
+			_attack_frame = -1
+			_walk_time = 0.0
+			if is_node_ready():
+				_show_locomotion(false)
+
+# Atlas order starts at south and turns through southeast, east and northeast.
+var _facing_row := 4
+var _walk_time := 0.0
+var _attack_frame := -1
+var _attack_time := 0.0
+
+@onready var _body: Sprite2D = $Visual/Corpo
+@onready var _sword: Sprite2D = $Visual/Espada
+@onready var _glove: Sprite2D = $Visual/Luva
 
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 
-	var direction := Vector2.ZERO
-	if can_move:
-		direction = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-		if touch_direction != Vector2.ZERO:
-			direction = touch_direction
+	if _attack_frame >= 0:
+		_advance_attack(delta)
+		if _attack_frame >= 0:
+			return
+
+	var direction := _movement_direction() if can_move else Vector2.ZERO
+	_face(direction)
 	velocity = direction * SPEED
-	if direction != Vector2.ZERO:
-		_facing = direction
 	move_and_slide()
 
-	if get_real_velocity().length_squared() > 16.0:
-		_stride += delta * 16.0
-	else:
-		_stride = 0.0
-	queue_redraw()
+	var walking := get_real_velocity().length_squared() > 16.0
+	_show_locomotion(walking)
+	_walk_time = fposmod(_walk_time + delta, FRAMES_PER_ROW / WALK_FPS) if walking else 0.0
+
+
+func start_attack() -> void:
+	if not can_move or _attack_frame >= 0:
+		return
+
+	_face(_movement_direction())
+	velocity = Vector2.ZERO
+	_walk_time = 0.0
+	_attack_time = 0.0
+	_attack_frame = 0
+	_show_attack_frame()
 
 
 func look_at_point(point: Vector2) -> void:
-	_facing = global_position.direction_to(point)
-	queue_redraw()
+	if _attack_frame < 0:
+		_face(global_position.direction_to(point))
+		_show_locomotion(false)
+
+
+func _movement_direction() -> Vector2:
+	if touch_direction != Vector2.ZERO:
+		return touch_direction
+	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+
+
+func _face(direction: Vector2) -> void:
+	if direction != Vector2.ZERO:
+		_facing_row = posmod(2 - roundi(direction.angle() / DIRECTION_STEP), 8)
+
+
+func _advance_attack(delta: float) -> void:
+	_attack_time += delta
+	var previous_frame := _attack_frame
+	while _attack_time >= ATTACK_FRAME_TIMES[_attack_frame]:
+		_attack_time -= ATTACK_FRAME_TIMES[_attack_frame]
+		_attack_frame += 1
+		if _attack_frame == ATTACK_FRAME_TIMES.size():
+			_attack_frame = -1
+			return
+
+	if _attack_frame != previous_frame:
+		_show_attack_frame()
+
+
+func _show_locomotion(walking: bool) -> void:
+	_sword.hide()
+	_glove.hide()
+	if walking:
+		_body.texture = WALK
+		_body.region_rect = _cell_rect(floori(_walk_time * WALK_FPS), _facing_row)
+	else:
+		_body.texture = IDLE
+		var row := floori(_facing_row / float(FRAMES_PER_ROW))
+		_body.region_rect = _cell_rect(_facing_row % FRAMES_PER_ROW, row)
+
+
+func _show_attack_frame() -> void:
+	var region := _cell_rect(_attack_frame, _facing_row)
+	_body.texture = ATTACK
+	_body.region_rect = region
+	_sword.region_rect = region
+	_glove.region_rect = region
+	_sword.show()
+	_glove.show()
+
+
+func _cell_rect(column: int, row: int) -> Rect2:
+	return Rect2(column * CELL, row * CELL, CELL, CELL)
 
 
 func _draw() -> void:
-	var step := sin(_stride) * 4.0
-	var side := Vector2(_facing.x * 3.0, 0)
 	draw_set_transform(Vector2(0, 2), 0.0, Vector2(1.0, 0.44))
 	draw_circle(Vector2.ZERO, 22.0, Color("#10151abb"), true, -1.0, true)
-	draw_set_transform(Vector2.ZERO)
-	draw_circle(Vector2(-7, -1 + step), 5.0, Color("#221e25"), true, -1.0, true)
-	draw_circle(Vector2(7, -1 - step), 5.0, Color("#221e25"), true, -1.0, true)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-11, -26), Vector2(11, -26), Vector2(17, -7), Vector2(9, -2),
-		Vector2(-13, -4), Vector2(-16, -11),
-	]), Color("#35575c"))
-	draw_line(Vector2(-11, -22), Vector2(-14, -9), Color("#527b77"), 3.0, true)
-	draw_line(Vector2(10, -22), Vector2(15, -8), Color("#273b44"), 4.0, true)
-	draw_line(Vector2(-12, -13), Vector2(13, -13), Color("#263037"), 3.0, true)
-	draw_circle(Vector2(0, -26), 10.0, Color("#b26e48"), true, -1.0, true)
-	draw_circle(Vector2(0, -32) + side, 11.0, Color("#172830"), true, -1.0, true)
-	draw_circle(Vector2(-1, -34) + side, 9.0, Color("#4c7776"), true, -1.0, true)
-	draw_arc(Vector2(-1, -34) + side, 8.0, PI, TAU, 14, Color("#85a498"), 1.4, true)
-	if _facing.y >= -0.35:
-		draw_circle(Vector2(1, -26) + side, 5.0, Color("#d3a980"), true, -1.0, true)
-		draw_circle(Vector2(2, -25) + side, 2.2, Color("#dfad66"), true, -1.0, true)
-	else:
-		draw_line(Vector2(5, -27), Vector2(11, -18), Color("#c38954"), 4.0, true)

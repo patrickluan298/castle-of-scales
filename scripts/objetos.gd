@@ -14,12 +14,6 @@ const CLOTH := Color("#734451")
 		kind = value
 		queue_redraw()
 
-var hatch_time := 0.0:
-	set(value):
-		hatch_time = value
-		queue_redraw()
-
-
 func _draw() -> void:
 	match kind:
 		Kind.WINCH:
@@ -104,64 +98,6 @@ func _draw_egg_table() -> void:
 		Vector2(-27, -62), Vector2(5, -71), Vector2(22, -62), Vector2(28, -46),
 	]), Color("#ad6b70"), 2.0, true)
 	draw_circle(Vector2(25, -34), 2.5, BRASS, true, -1.0, true)
-
-	if hatch_time < 0.95:
-		_draw_egg()
-	else:
-		_draw_broken_shell()
-		_draw_brasa()
-
-
-func _draw_egg() -> void:
-	var shake := sin(hatch_time * 54.0) * minf(hatch_time * 6.0, 3.0)
-	var center := Vector2(shake, -83.0)
-	draw_set_transform(center + Vector2(0, 3), 0.0, Vector2(0.79, 1.0))
-	draw_circle(Vector2.ZERO, 29.0, Color("#f6b26a20"), true, -1.0, true)
-	draw_circle(Vector2.ZERO, 22.0, Color("#2c252a"), true, -1.0, true)
-	draw_circle(Vector2.ZERO, 19.4, Color("#e8bf86"), true, -1.0, true)
-	draw_arc(Vector2(-1, -1), 16.0, 3.0, 5.0, 17, Color("#ffe4af"), 2.0, true)
-	for spot in [Vector2(-5, -5), Vector2(8, 4), Vector2(-6, 9), Vector2(3, -10)]:
-		draw_circle(spot, 2.0, Color("#aa755b"), true, -1.0, true)
-	if hatch_time > 0.22:
-		draw_polyline(PackedVector2Array([
-			Vector2(2, -20), Vector2(-5, -9), Vector2(3, -5), Vector2(-1, 3), Vector2(7, 8),
-		]), Color("#6a463d"), 2.3, true)
-	if hatch_time > 0.60:
-		draw_line(Vector2(3, -5), Vector2(15, -10), Color("#6a463d"), 2.3, true)
-	draw_set_transform(Vector2.ZERO)
-	draw_arc(center + Vector2(0, -33), 5, 0, TAU, 4, Color("#ffe2a3"), 1.7, true)
-
-
-func _draw_broken_shell() -> void:
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-24, -60), Vector2(-29, -68), Vector2(-19, -67), Vector2(-12, -72),
-		Vector2(-6, -63), Vector2(-13, -58),
-	]), Color("#e8bf86"))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(15, -63), Vector2(20, -71), Vector2(23, -66), Vector2(29, -70),
-		Vector2(26, -60), Vector2(18, -58),
-	]), Color("#d09d6a"))
-
-
-func _draw_brasa() -> void:
-	var rise := clampf((hatch_time - 0.95) / 0.19, 0.0, 1.0)
-	var recoil := sin(clampf((hatch_time - 1.15) / 0.53, 0.0, 1.0) * PI) * 8.0
-	var center := Vector2(0.0, lerpf(-63.0, -81.0, rise)) - Vector2(recoil, 0)
-	draw_set_transform(center)
-	draw_polyline(PackedVector2Array([
-		Vector2(1, 11), Vector2(-13, 15), Vector2(-23, 9), Vector2(-21, 4),
-	]), Color("#b76852"), 5.0, true)
-	draw_circle(Vector2(-1, 7), 12.0, Color("#a45149"), true, -1.0, true)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-3, 9), Vector2(-19, -12 - recoil), Vector2(-5, -8), Vector2(4, 3),
-	]), Color("#dd9064"))
-	draw_circle(Vector2(8, -5), 11.0, Color("#b96355"), true, -1.0, true)
-	draw_circle(Vector2(15, -8), 6.5, Color("#d68163"), true, -1.0, true)
-	draw_line(Vector2(1, -13), Vector2(-1, -20), BRASS, 3.0, true)
-	draw_line(Vector2(8, -14), Vector2(9, -20), BRASS, 3.0, true)
-	draw_circle(Vector2(9, -8), 2.0, Color("#ffeca6"), true, -1.0, true)
-	draw_circle(Vector2(9.6, -8), 0.9, DARK, true, -1.0, true)
-	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_crates() -> void:

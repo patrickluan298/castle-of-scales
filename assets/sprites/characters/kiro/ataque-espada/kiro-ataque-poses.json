@@ -1,0 +1,350 @@
+{
+  "quadro_px": [
+    64,
+    64
+  ],
+  "origem_no_chao_px": [
+    32,
+    58
+  ],
+  "direcoes_por_linha": [
+    "sul",
+    "sudeste",
+    "leste",
+    "nordeste",
+    "norte",
+    "noroeste",
+    "oeste",
+    "sudoeste"
+  ],
+  "fases_por_coluna": [
+    "guarda",
+    "preparacao",
+    "golpe",
+    "recuperacao"
+  ],
+  "duracao_por_coluna_ms": [
+    115,
+    145,
+    85,
+    160
+  ],
+  "ordem_das_camadas": [
+    "kiro-ataque-corpo-64.png",
+    "kiro-ataque-espada-64.png",
+    "kiro-ataque-mao-64.png"
+  ],
+  "arma_base": {
+    "arquivo": "espada-base-64.png",
+    "pivo_px": [
+      23,
+      32
+    ]
+  },
+  "poses": {
+    "sul": [
+      {
+        "pivo_na_mao_px": [
+          23,
+          32.5
+        ],
+        "angulo_horario_graus": 138,
+        "escala": 1.0,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          25,
+          13.5
+        ],
+        "angulo_horario_graus": -155,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          42,
+          30.5
+        ],
+        "angulo_horario_graus": 42,
+        "escala": 1.0,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          15.5,
+          35.5
+        ],
+        "angulo_horario_graus": 111,
+        "escala": 0.9167,
+        "espelhar_y_antes_da_rotacao": false
+      }
+    ],
+    "sudeste": [
+      {
+        "pivo_na_mao_px": [
+          26.5,
+          32
+        ],
+        "angulo_horario_graus": 15,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          24.5,
+          15
+        ],
+        "angulo_horario_graus": -147,
+        "escala": 1.0,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          43,
+          35.5
+        ],
+        "angulo_horario_graus": 32,
+        "escala": 1.0,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          18,
+          36.5
+        ],
+        "angulo_horario_graus": 105,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": false
+      }
+    ],
+    "leste": [
+      {
+        "pivo_na_mao_px": [
+          30.5,
+          30.5
+        ],
+        "angulo_horario_graus": -28,
+        "escala": 1.0,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          24.5,
+          14.5
+        ],
+        "angulo_horario_graus": -155,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          46.5,
+          26.5
+        ],
+        "angulo_horario_graus": 16,
+        "escala": 0.75,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          30.5,
+          36
+        ],
+        "angulo_horario_graus": 10,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": false
+      }
+    ],
+    "nordeste": [
+      {
+        "pivo_na_mao_px": [
+          39.5,
+          32
+        ],
+        "angulo_horario_graus": -27,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          38.5,
+          14.5
+        ],
+        "angulo_horario_graus": -32,
+        "escala": 1.0,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          45.5,
+          29.5
+        ],
+        "angulo_horario_graus": -16,
+        "escala": 0.75,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          40.5,
+          34.5
+        ],
+        "angulo_horario_graus": 39,
+        "escala": 0.9167,
+        "espelhar_y_antes_da_rotacao": false
+      }
+    ],
+    "norte": [
+      {
+        "pivo_na_mao_px": [
+          42.5,
+          33.5
+        ],
+        "angulo_horario_graus": -42,
+        "escala": 1.0,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          40.5,
+          15.5
+        ],
+        "angulo_horario_graus": -32,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          49.5,
+          28.5
+        ],
+        "angulo_horario_graus": -55,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": false
+      },
+      {
+        "pivo_na_mao_px": [
+          45,
+          34
+        ],
+        "angulo_horario_graus": 38,
+        "escala": 0.875,
+        "espelhar_y_antes_da_rotacao": false
+      }
+    ],
+    "noroeste": [
+      {
+        "pivo_na_mao_px": [
+          24.5,
+          32
+        ],
+        "angulo_horario_graus": 207,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": true
+      },
+      {
+        "pivo_na_mao_px": [
+          25.5,
+          14.5
+        ],
+        "angulo_horario_graus": 212,
+        "escala": 1.0,
+        "espelhar_y_antes_da_rotacao": true
+      },
+      {
+        "pivo_na_mao_px": [
+          18.5,
+          29.5
+        ],
+        "angulo_horario_graus": 196,
+        "escala": 0.75,
+        "espelhar_y_antes_da_rotacao": true
+      },
+      {
+        "pivo_na_mao_px": [
+          23.5,
+          34.5
+        ],
+        "angulo_horario_graus": 141,
+        "escala": 0.9167,
+        "espelhar_y_antes_da_rotacao": true
+      }
+    ],
+    "oeste": [
+      {
+        "pivo_na_mao_px": [
+          33.5,
+          30.5
+        ],
+        "angulo_horario_graus": 208,
+        "escala": 1.0,
+        "espelhar_y_antes_da_rotacao": true
+      },
+      {
+        "pivo_na_mao_px": [
+          39.5,
+          14.5
+        ],
+        "angulo_horario_graus": 335,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": true
+      },
+      {
+        "pivo_na_mao_px": [
+          17.5,
+          26.5
+        ],
+        "angulo_horario_graus": 164,
+        "escala": 0.75,
+        "espelhar_y_antes_da_rotacao": true
+      },
+      {
+        "pivo_na_mao_px": [
+          33.5,
+          36
+        ],
+        "angulo_horario_graus": 170,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": true
+      }
+    ],
+    "sudoeste": [
+      {
+        "pivo_na_mao_px": [
+          37.5,
+          32
+        ],
+        "angulo_horario_graus": 165,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": true
+      },
+      {
+        "pivo_na_mao_px": [
+          39.5,
+          15
+        ],
+        "angulo_horario_graus": 327,
+        "escala": 1.0,
+        "espelhar_y_antes_da_rotacao": true
+      },
+      {
+        "pivo_na_mao_px": [
+          21,
+          35.5
+        ],
+        "angulo_horario_graus": 148,
+        "escala": 1.0,
+        "espelhar_y_antes_da_rotacao": true
+      },
+      {
+        "pivo_na_mao_px": [
+          46,
+          36.5
+        ],
+        "angulo_horario_graus": 75,
+        "escala": 0.9583,
+        "espelhar_y_antes_da_rotacao": true
+      }
+    ]
+  }
+}
