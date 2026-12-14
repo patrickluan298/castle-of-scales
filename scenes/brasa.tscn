@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/brasa.gd" id="brasa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/dragao-bebe/dragao-bebe-64.png" id="idle"]
+
+[sub_resource type="CircleShape2D" id="Body"]
+radius = 9.0
+
+[node name="Brasa" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("brasa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("Body")
+
+[node name="Visual" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("idle")
+centered = false
+offset = Vector2(-32, -52)
+region_enabled = true
+region_rect = Rect2(64, 0, 64, 64)
+region_filter_clip_enabled = true
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 8.0
+target_desired_distance = 22.0

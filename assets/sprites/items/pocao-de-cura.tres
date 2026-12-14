@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/items/pocao-de-cura.png" id="pocao"]
+
+[resource]
+atlas = ExtResource("pocao")
+region = Rect2(61, 35, 134, 198)
+filter_clip = true

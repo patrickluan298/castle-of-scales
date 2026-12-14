@@ -1,0 +1,82 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/items/bau/bau-abertura-fechamento.png" id="atlas"]
+
+[sub_resource type="AtlasTexture" id="Quadro_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Quadro_1"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Quadro_2"]
+atlas = ExtResource("atlas")
+region = Rect2(256, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Quadro_3"]
+atlas = ExtResource("atlas")
+region = Rect2(384, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Quadro_4"]
+atlas = ExtResource("atlas")
+region = Rect2(512, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Quadro_5"]
+atlas = ExtResource("atlas")
+region = Rect2(640, 0, 128, 128)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Quadro_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Quadro_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Quadro_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Quadro_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Quadro_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Quadro_5")
+}],
+"loop": false,
+"name": &"abertura",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Quadro_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Quadro_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Quadro_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Quadro_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Quadro_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Quadro_0")
+}],
+"loop": false,
+"name": &"fechamento",
+"speed": 12.0
+}]

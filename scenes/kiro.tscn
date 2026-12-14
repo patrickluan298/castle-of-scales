@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/protagonista.gd" id="player"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/kiro/128/kiro-128.png" id="body"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/kiro/128/ataque-espada/kiro-ataque-espada-128.png" id="sword"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/kiro/128/ataque-espada/kiro-ataque-mao-128.png" id="hand"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ataque-espada.wav" id="som_ataque"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/caminhada-passo-1.wav" id="passo_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/caminhada-passo-2.wav" id="passo_2"]
+
+[sub_resource type="CircleShape2D" id="Circle13"]
+radius = 13.0
+
+[sub_resource type="AudioStreamRandomizer" id="Passos"]
+playback_mode = 2
+streams_count = 2
+stream_0/stream = ExtResource("passo_1")
+stream_1/stream = ExtResource("passo_2")
+
+[node name="Protagonista" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 5
+motion_mode = 1
+script = ExtResource("player")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("Circle13")
+
+[node name="SomAtaque" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("som_ataque")
+volume_db = -7.0
+max_distance = 900.0
+attenuation = 0.75
+max_polyphony = 2
+
+[node name="SomPassos" type="AudioStreamPlayer2D" parent="."]
+stream = SubResource("Passos")
+volume_db = -5.0
+max_distance = 750.0
+attenuation = 0.75
+
+[node name="Visual" type="Node2D" parent="."]
+position = Vector2(-44.8, -81.2)
+scale = Vector2(0.7, 0.7)
+texture_filter = 1
+
+[node name="Corpo" type="Sprite2D" parent="Visual"]
+texture = ExtResource("body")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 128, 128)
+region_filter_clip_enabled = true
+
+[node name="Espada" type="Sprite2D" parent="Visual"]
+texture = ExtResource("sword")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 128, 128)
+region_filter_clip_enabled = true
+visible = false
+
+[node name="Luva" type="Sprite2D" parent="Visual"]
+texture = ExtResource("hand")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 128, 128)
+region_filter_clip_enabled = true
+visible = false

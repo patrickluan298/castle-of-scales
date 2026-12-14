@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/abertura.gd" id="opening"]
+[ext_resource type="Script" path="res://scripts/arte_trilha.gd" id="art"]
+[ext_resource type="Script" path="res://scripts/interface.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/sentinela.gd" id="enemy"]
+[ext_resource type="Script" path="res://scripts/chuva.gd" id="rain"]
+[ext_resource type="PackedScene" path="res://scenes/kiro.tscn" id="kiro"]
+[ext_resource type="PackedScene" path="res://scenes/brasa.tscn" id="brasa"]
+
+[sub_resource type="RectangleShape2D" id="Horizontal"]
+size = Vector2(1240, 36)
+
+[sub_resource type="RectangleShape2D" id="Vertical"]
+size = Vector2(36, 800)
+
+[sub_resource type="RectangleShape2D" id="Wall"]
+size = Vector2(103, 284)
+
+[sub_resource type="CircleShape2D" id="Interact"]
+radius = 43.0
+
+[sub_resource type="CircleShape2D" id="EnemyBody"]
+radius = 17.0
+
+[sub_resource type="NavigationPolygon" id="Walkable"]
+vertices = PackedVector2Array(52, 53, 494, 53, 641, 53, 1228, 53, 52, 229, 494, 229, 641, 229, 1228, 229, 52, 549, 494, 549, 641, 549, 1228, 549, 52, 743, 494, 743, 641, 743, 1228, 743)
+polygons = [PackedInt32Array(0, 1, 5, 4), PackedInt32Array(1, 2, 6, 5), PackedInt32Array(2, 3, 7, 6), PackedInt32Array(4, 5, 9, 8), PackedInt32Array(6, 7, 11, 10), PackedInt32Array(8, 9, 13, 12), PackedInt32Array(9, 10, 14, 13), PackedInt32Array(10, 11, 15, 14)]
+
+[node name="TrilhaDoVale" type="Node2D"]
+script = ExtResource("opening")
+area = 2
+
+[node name="Arte" type="Node2D" parent="."]
+script = ExtResource("art")
+
+[node name="Navegacao" type="NavigationRegion2D" parent="."]
+navigation_polygon = SubResource("Walkable")
+
+[node name="Solidos" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Norte" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(640, 17)
+shape = SubResource("Horizontal")
+
+[node name="Sul" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(640, 780)
+shape = SubResource("Horizontal")
+
+[node name="Oeste" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(21, 400)
+shape = SubResource("Vertical")
+
+[node name="Leste" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(1259, 400)
+shape = SubResource("Vertical")
+
+[node name="Ruina" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(568, 390)
+shape = SubResource("Wall")
+
+[node name="ReturnSpawn" type="Marker2D" parent="."]
+position = Vector2(151, 627)
+
+[node name="Door" type="Area2D" parent="."]
+position = Vector2(91, 627)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Range" type="CollisionShape2D" parent="Door"]
+shape = SubResource("Interact")
+
+[node name="Lookout" type="Area2D" parent="."]
+position = Vector2(465, 716)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Range" type="CollisionShape2D" parent="Lookout"]
+shape = SubResource("Interact")
+
+[node name="BrasaMeeting" type="Area2D" parent="."]
+position = Vector2(564, 699)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Range" type="CollisionShape2D" parent="BrasaMeeting"]
+shape = SubResource("Interact")
+
+[node name="EastGate" type="Area2D" parent="."]
+position = Vector2(1162, 579)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Range" type="CollisionShape2D" parent="EastGate"]
+shape = SubResource("Interact")
+
+[node name="EastSpawn" type="Marker2D" parent="."]
+position = Vector2(1092, 579)
+
+[node name="Shortcut" type="Area2D" parent="."]
+position = Vector2(1133, 367)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Range" type="CollisionShape2D" parent="Shortcut"]
+shape = SubResource("Interact")
+
+[node name="Chuva" type="Node2D" parent="."]
+script = ExtResource("rain")
+
+[node name="Som" type="AudioStreamPlayer" parent="Chuva"]
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Brasa" parent="Actors" instance=ExtResource("brasa")]
+position = Vector2(564, 699)
+
+[node name="OcultacaoRuina" type="Polygon2D" parent="Actors"]
+position = Vector2(568, 532)
+color = Color(0.21, 0.32, 0.30, 1)
+polygon = PackedVector2Array(-53, 0, -62, -41, -62, -303, -34, -330, 40, -328, 65, -308, 52, -14, 33, 3)
+
+[node name="PedraSuperior" type="Polygon2D" parent="Actors/OcultacaoRuina"]
+color = Color(0.48, 0.53, 0.43, 1)
+polygon = PackedVector2Array(-59, -42, -60, -301, -34, -327, 40, -325, 61, -306, 39, -40, 11, -30, -20, -32)
+
+[node name="Mosaico" type="Polygon2D" parent="Actors/OcultacaoRuina"]
+color = Color(0.34, 0.43, 0.35, 1)
+polygon = PackedVector2Array(-33, -75, -45, -135, -39, -226, -47, -285, -31, -300, -17, -278, -16, -175, -4, -136, -10, -86)
+
+[node name="Protagonista" parent="Actors" instance=ExtResource("kiro")]
+position = Vector2(151, 627)
+
+[node name="Camera2D" type="Camera2D" parent="Actors/Protagonista"]
+position = Vector2(0, -42)
+zoom = Vector2(0.95, 0.95)
+limit_left = 0
+limit_top = 0
+limit_right = 1280
+limit_bottom = 800
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0
+
+[node name="Sentinela" type="CharacterBody2D" parent="Actors"]
+position = Vector2(808, 417)
+collision_layer = 4
+collision_mask = 3
+motion_mode = 1
+script = ExtResource("enemy")
+patrol_offset = Vector2(194, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/Sentinela"]
+position = Vector2(0, -4)
+shape = SubResource("EnemyBody")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="Actors/Sentinela"]
+path_desired_distance = 7.0
+target_desired_distance = 7.0
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("hud")

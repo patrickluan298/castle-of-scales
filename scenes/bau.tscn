@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bau_de_treino.gd" id="bau"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/items/bau/bau-animacoes.tres" id="animacoes"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bau-do-tesouro.wav" id="som"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bau-fechando.wav" id="som_fechamento"]
+
+[sub_resource type="RectangleShape2D" id="Base"]
+size = Vector2(64, 30)
+
+[sub_resource type="CircleShape2D" id="Alcance"]
+radius = 67.0
+
+[node name="Bau" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("bau")
+
+[node name="Base" type="CollisionShape2D" parent="."]
+position = Vector2(0, -12)
+shape = SubResource("Base")
+
+[node name="Sombra" type="Polygon2D" parent="."]
+color = Color(0.12, 0.10, 0.08, 0.30)
+polygon = PackedVector2Array(-36, -4, -28, -12, 29, -12, 37, 1, 27, 6, -30, 6)
+
+[node name="Visual" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(0.66, 0.66)
+sprite_frames = ExtResource("animacoes")
+animation = &"abertura"
+centered = false
+offset = Vector2(-64, -118)
+
+[node name="SomAbertura" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("som")
+volume_db = -7.0
+max_distance = 900.0
+attenuation = 0.75
+
+[node name="SomFechamento" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("som_fechamento")
+volume_db = -7.0
+max_distance = 900.0
+attenuation = 0.75
+
+[node name="Alcance" type="Area2D" parent="."]
+position = Vector2(0, -11)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Forma" type="CollisionShape2D" parent="Alcance"]
+shape = SubResource("Alcance")

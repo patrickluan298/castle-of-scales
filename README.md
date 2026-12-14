@@ -1,44 +1,83 @@
 # Castle of Scales
 
-Protótipo de um Action RPG 2D top-down para iOS, em português. A primeira cena acontece na casa do guincho, enquanto os moradores do vale fogem da cheia em direção ao castelo e a ponte continua erguida. A sequência vai da entrada à leitura do bilhete de Mara. Kiro pode usar a animação de ataque com espada durante a exploração. Dano, inventário e os demais capítulos ficam para etapas posteriores.
+Protótipo de um Action RPG 2D top-down para iOS, em português, feito em Godot 4.8 estável, GDScript e renderizador Compatibility.
 
 ## Como jogar
 
-1. No **Godot 4.8 estável** (edição padrão), importe o arquivo `project.godot` pelo gerenciador de projetos.
-2. Abra o projeto e pressione **F5**. A casa do guincho é a cena principal.
-3. Caminhe até o ovo sobre o casaco de Mara e interaja. Brasa sai da casca, dá um sopro azul e desce da mesa para seguir Kiro. Contorne o suporte da alavanca, aproxime-se da inscrição luminosa na parede e interaja de novo. O bilhete fica aberto na tela final. Para rejogar, pare a execução e pressione F5 novamente.
+1. Importe `project.godot` no Godot 4.8 e pressione **F5**. Em uma partida nova, Kiro começa dentro de casa.
+2. Aproxime-se da porta ao sul e interaja para sair. Kiro aparece na escada, de costas para a porta. Desça pelo caminho de pedras, siga pelo lado esquerdo e abra o baú junto à pilha de lenha.
+3. Abra o inventário e equipe a espada de treino. Feche o inventário, contorne a casa e vá até a clareira ao norte.
+4. Vire Kiro na direção do boneco e ataque de perto. O primeiro acerto válido conclui a missão e concede **40 XP**.
+5. Saia pelo portão sul do quintal para entrar na **Trilha do Vale**. O mirante fica no desvio ao sul. Nas ruínas, esquive quando o golpe da sentinela estiver prestes a atingir Kiro e aproveite a recuperação dela para atacar.
+6. Derrote a sentinela para ganhar **60 XP**, chegar ao **nível 2** e reduzir o custo da esquiva de 28 para 18 de estamina. O atalho perto das ruínas volta à casa. A saída sudeste leva à **Margem Leste**.
+7. Procure **Brasa** no desvio do mirante, ao sul da trilha. Ele acompanha Kiro pela trilha e pela Margem Leste. Na outra margem, aproxime Brasa da inscrição para que ele a ilumine.
+8. Na Margem Leste, atravesse o rio para abrir o **portão do abrigo**, um atalho para casa. Quando o vau fechar, siga a sinalização para usar a ponte alta ao norte.
 
-O projeto usa GDScript e o renderizador Compatibility. Kiro usa sprites em pixel art, o cenário provisório é desenhado pelo Godot e os efeitos sonoros são sintetizados. A área de jogo tem proporção 5:3, preservada quando a tela é mais larga, e permite as duas rotações horizontais em dispositivos móveis.
+| Plataforma | Mover | Interagir | Inventário | Atacar | Esquivar | Fúria |
+| --- | --- | --- | --- | --- | --- | --- |
+| Desktop | WASD ou setas | E | I | F | Espaço | G |
+| iPhone em paisagem | Controle virtual à esquerda | Interagir | Inventário | Atacar | Esquivar | Fúria |
 
-## Controles
+Interaja para abrir ou fechar os baús da casa e do quintal. O jogo salva o estado de cada tampa. Na primeira abertura do baú do quintal, Kiro recolhe a espada de treino.
 
-| Plataforma | Mover em oito direções | Interagir | Atacar |
-| --- | --- | --- | --- |
-| Desktop | WASD ou setas | E ou Espaço | F |
-| iPhone | Arraste o controle virtual à esquerda | Toque em Interagir | Toque em Atacar |
+Na casa, recolha as duas **poções de cura** junto à cama. Abra o inventário e pressione **U** ou selecione **Usar**. Uma poção recupera até **35 de vida** e é consumida apenas quando Kiro precisa de cura. Use **Enter** ou **Equipar** para equipar a espada e **I**, **Esc** ou **Fechar** para sair do inventário. No desktop, `godot --path . -- --touch` exibe a interface de toque.
 
-A ação de interação fica disponível quando Kiro está ao alcance do ovo ou do bilhete. No desktop, `godot --path . -- --touch` permite exibir a interface tátil para inspeção.
+Ataques e esquivas consomem estamina, que se recupera após uma pausa. Acertos na sentinela e esquivas no último instante carregam fúria. Quando a barra enche, use a técnica de fúria para desferir um golpe mais forte.
 
-## Estrutura do projeto
+O jogo salva ao trocar de área, receber dano, recolher ou usar poções e avançar nas missões. A vida atual acompanha Kiro entre áreas. Ao cair em combate, ele retorna à casa com a vida restaurada e o progresso preservado. Ao reabrir, Kiro retoma no ponto seguro da última área salva com o inventário, o progresso de Brasa e as rotas disponíveis à hora registrada. Se aparecer **Falha ao salvar**, use **Tentar novamente** ou pressione **T**.
 
-As cenas ficam em `scenes/` e os scripts em `scripts/`. Os sprites de Kiro ficam em `assets/sprites/characters/kiro/`. No ataque, corpo, espada e luva usam a mesma célula de 64×64 e são desenhados nessa ordem. Os sprites de Brasa ficam em `assets/sprites/characters/dragao-bebe/`, com uma subpasta para cada animação. As outras categorias de sprites ficam em `assets/sprites/`. Música e efeitos sonoros têm pastas em `assets/audio/`, e fontes e shaders ficam em `assets/fonts/` e `assets/shaders/`.
+O relógio do mundo começa às **08:00**. Um segundo de jogo ativo avança três minutos no vale. O relógio pausa enquanto o inventário está aberto ou o aplicativo está em segundo plano. A hora é gravada nas trocas de área, a cada 10 segundos de jogo ativo e ao sair pela janela ou colocar o aplicativo em segundo plano.
 
-## Verificado no Linux
+Na **Trilha do Vale**, chove entre **10:00 e 12:00** do jogo, com transições graduais de áudio e iluminação. A chuva encurta a visão de Kiro e da sentinela. O aviso do golpe e os indicadores de combate aparecem acima dos efeitos de chuva.
 
-- Importação no Godot 4.7.2, inicialização da cena principal por F5 no editor e carregamento em uma cópia limpa em modo headless.
-- Percurso completo com eventos de teclado, incluindo as oito direções, velocidade diagonal, câmera, colisão com o suporte e a parede e interação por proximidade.
-- Percurso completo em janela horizontal com toques simulados, incluindo arrastar o controle, tocar no botão com outro dedo e cancelar o toque sem deixar movimento ativo.
-- Capturas da entrada, do sopro e da tela final conferidas. O bilhete exibe a mensagem integral do enredo e sua leitura encerra o movimento.
+A **Margem Leste** está **uma hora à frente do Vale**. No horário da margem, o aviso da cheia começa às **11:15**, o vau fecha às **11:30** e reabre às **14:00**. A ponte alta permanece disponível.
 
-Estes comandos verificam a importação e o carregamento da cena em modo headless.
+Para testar dano e morte na cena jogável, execute `godot --path . -- --testar-animacoes`. Pressione **J** para dano, **K** para morte e **R** para recarregar a cena.
+
+## Estrutura
+
+A casa, o quintal, a Trilha do Vale e a Margem Leste ficam em `scenes/` e compartilham a cena de Kiro. A arte da casa e do quintal fica em `assets/sprites/environments/` e a lareira usa oito quadros de `fogueira-64.png`. Os sprites de repouso, caminhada, ataque, dano e morte do Kiro ficam em `assets/sprites/characters/kiro/128/`, com quadros de 128×128 nas oito direções. O ataque usa três folhas alinhadas para corpo, espada e luva. Os colisores são editáveis no Godot.
+
+## Verificações no Linux
+
+- Importação e abertura da casa de Kiro por F5 no Godot 4.8, em uma cópia limpa.
+- Percurso por teclado e toque simulado, da casa até o boneco, com abertura do baú, coleta, equipamento da espada, retorno à casa e nova saída.
+- Interface em janela horizontal com interação pela porta enquanto outro dedo simulado mantém o controle virtual pressionado.
+- Conferência dos colisores do mobiliário, da casa, das cercas, da lenha, do canteiro, dos barris, do baú e do boneco, com passagem livre pelos caminhos.
+- Validação da animação da lareira, da interação por proximidade, do bloqueio de movimento no inventário e da conclusão somente com um golpe em alcance e na direção do alvo.
+
+Os comandos abaixo verificam a importação e o carregamento da cena em modo headless.
 
 ```sh
 godot --headless --path . --editor --import --quit
 godot --headless --path . --quit-after 30
 ```
 
-## Pendente no iPhone
+Após importar, execute `bash tests/tutorial.sh`. A suíte usa teclado e toque simulado, salvamentos temporários e reabertura em processos separados. Ela cobre o tutorial, o combate, a chuva, a cura, os fusos, Brasa e a retomada com o vau alagado e depois da cheia.
 
-Em um Mac com Xcode, instale os modelos de exportação da mesma versão do Godot. Adicione um preset **iOS** em **Projeto → Exportar**, preencha o Team ID e o identificador de pacote, exporte e execute no iPhone pelo Xcode. [Documentação oficial de exportação para iOS](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_ios.html)
+## Pendente em iPhone físico
 
-No aparelho, valide a instalação e a abertura, as duas rotações horizontais, a área segura junto ao recorte e ao indicador de início, o uso simultâneo dos dois controles, o áudio, a fluidez e a leitura do bilhete.
+Exporte em um Mac com Xcode e os modelos de exportação da mesma versão do Godot. Em **Projeto → Exportar**, adicione um preset **iOS**, informe o Team ID e o identificador de pacote e execute no iPhone pelo Xcode. [Documentação de exportação para iOS](https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_ios.html)
+
+No iPhone, confira a instalação, as duas rotações horizontais, a área segura, o multitoque com o controle pressionado, a resposta dos botões e a fluidez durante a exploração e o ataque.
+
+## Arte da abertura
+
+O interior e o quintal diurno foram criados com a ferramenta integrada de geração de imagens. O [quintal](assets/sprites/environments/arredores-de-kiro-dia.png) e o [interior](assets/sprites/environments/interior-casa-de-kiro.png) são recursos locais do Godot.
+
+<details>
+<summary>Prompts de geração</summary>
+
+**Quintal**
+
+```text
+Use case: game asset, original raster environment for the playable yard around Kiro's cabin. The attached daytime cabin is a reference for wooden siding, charcoal slate roof, centered south porch, lush garden and path. Generate a new image as a continuous 3:2 landscape overhead top-down RPG level background, orthographic at a steep 65-degree angle, true detailed 32-bit pixel art with carefully clustered crisp pixels and no blur. Grass fills the entire canvas edge to edge; no horizon or sky. Keep almost the whole property playable and visible from above. Cabin is a single modest building around the center of the image, positioned within x 32–66 percent and y 31–64 percent, with its front steps centered at x 50 percent y 66 percent. Dark blue-black gabled roof with rows of slate and a stone chimney, warmly lit timber facade, planter boxes, south porch and door. Clearly readable broad pale rounded cobblestone paths from the porch south through the middle and wrapping all the way around the left and right of the building; well-separated from bushes, with plenty of walkable grass. Leave a clear grassy area behind the house (roughly x 40–65 percent, y 14–29 percent) for a separately placed interactive training dummy. Left of the house near x 24 percent and y 51 percent render a recognizable stack of cut logs and leave an open patch directly south of it for a separately placed treasure chest. One big textured oak near the upper right at x 78 percent y 27 percent, garden and two wooden barrels towards lower right, short garden fencing around the property edges. Sunlit late-morning vibrant woodland greens, honey brown timber, smoky blue slate, cream gravel. Use rich saturated colors, coherent scale suitable for a ~45px playable character, deliberate texture on wood and stone. A whole playable level, not a frontal illustration. No character, no training dummy, no chest, no fire effects, no UI, no text, no logos, no borders.
+```
+
+**Interior**
+
+```text
+Use case: original raster environment background for a Godot 2D RPG. Refer to the attached two cabin interior images for warm wood, woven burgundy rug, teal bed, windows, books and stone fireplace; make a new environment only. 5:3 landscape, steep orthographic top down game map at 65 degrees showing one complete cabin room with playable floor and visible furniture footprints. Detailed genuine pixel art with crisp pixel clusters, warm wood tones and sparse amber daylight; no perspective horizon. The visible room fills x 14–86 percent and y 14–85 percent. Horizontal wooden floorboards; back wall with two daylight windows across y 16–28 percent. Single teal-blanketed bed on left around x 25 percent, y 40–58 percent. Large central burgundy rug with small repeated gold diamond pattern between x 38–63 percent and y 53–75 percent with open walking space; simple wooden table with pottery just beneath the back window around x 53 percent y 36–44 percent. Absolutely no paper, note, scroll or quest marker. At upper right around x 76 percent y 38 percent a stone fireplace, OPEN EMPTY dark firebox with a small pile of logs at its base; the fire will be animated by the game, so no drawn flame. Bookshelf at x 77 percent y 63–71 percent. One clear south/bottom door opening exactly near the center x 50 percent with a short flight of steps towards the bottom edge, open gap in wall at x 46–54 percent. Leave routes with ample floor space around the rug and to the bottom door. Subtle dark evergreen grass outside the cutaway room. No player, no characters, no HUD, text, watermarks, overlay or interface. Warm atmospheric and richly detailed, entirely original, designed so furniture silhouettes can inform game colliders.
+```
+
+</details>

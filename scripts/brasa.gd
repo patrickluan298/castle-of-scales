@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 const IDLE := preload("res://assets/sprites/characters/dragao-bebe/dragao-bebe-64.png")
 const WALK := preload("res://assets/sprites/characters/dragao-bebe/caminhada/dragao-bebe-caminhada-64.png")
+const FIRE := preload("res://assets/sprites/characters/dragao-bebe/ataque-fogo-azul/dragao-bebe-ataque-fogo-azul-64.png")
 const CELL := 64
 const COLUMNS := 4
 const FOOT_ROWS := [51, 52, 52, 55, 57, 55, 52, 52]
@@ -10,12 +11,15 @@ const SPEED := 252.0
 const STOP_DISTANCE := 48.0
 const FOLLOW_DISTANCE := 64.0
 const PATH_INTERVAL := 0.15
+const FIRE_FRAMES := 6
+const FIRE_FRAME_TIME := 0.10
 
 var _target: Node2D
 var _chasing := false
 var _path_time := 0.0
 var _walk_time := 0.0
 var _facing_row := 1
+var _fire_time := 0.0
 
 @onready var _sprite: Sprite2D = $Visual
 @onready var _agent: NavigationAgent2D = $NavigationAgent2D
@@ -23,6 +27,30 @@ var _facing_row := 1
 
 func _ready() -> void:
 	set_physics_process(false)
+	_show_idle()
+
+
+func seguir(target: Node2D, junto_ao_jogador := false) -> void:
+	_target = target
+	if junto_ao_jogador:
+		reposicionar(target.global_position + Vector2(-35, 25))
+	_show_idle()
+	show()
+	set_physics_process(true)
+
+
+func reposicionar(ponto: Vector2) -> void:
+	global_position = ponto
+	velocity = Vector2.ZERO
+	_path_time = 0.0
+	_chasing = false
+
+
+func iluminar(ponto: Vector2) -> void:
+	_face(global_position.direction_to(ponto))
+	_fire_time = FIRE_FRAMES * FIRE_FRAME_TIME
+	_sprite.texture = FIRE
+	_sprite.region_rect = Rect2(0, _facing_row * CELL, CELL, CELL)
 
 
 func descend_from_table(launch_point: Vector2, target: Node2D) -> void:
@@ -39,17 +67,33 @@ func descend_from_table(launch_point: Vector2, target: Node2D) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_instance_valid(_target):
+		return
+	if _fire_time > 0.0:
+		_fire_time = maxf(_fire_time - delta, 0.0)
+		if _fire_time > 0.0:
+			var frame := FIRE_FRAMES - ceili(_fire_time / FIRE_FRAME_TIME)
+			_sprite.region_rect = Rect2(clampi(frame, 0, FIRE_FRAMES - 1) * CELL, _facing_row * CELL, CELL, CELL)
+			return
+		_show_idle()
 	var offset := _target.global_position - global_position
 	var distance := offset.length()
 	var follow_radius := STOP_DISTANCE if _chasing else FOLLOW_DISTANCE
-	_chasing = distance > follow_radius or test_move(global_transform, offset)
+	var blocked := test_move(global_transform, offset)
+	_chasing = distance > follow_radius or blocked
 	velocity = Vector2.ZERO
 	if _chasing:
-		_path_time -= delta
-		if _path_time <= 0.0:
-			_agent.target_position = _target.global_position
-			_path_time = PATH_INTERVAL
-		var next_point := _agent.get_next_path_position()
+		var next_point := _target.global_position
+		if blocked:
+			if NavigationServer2D.map_get_iteration_id(_agent.get_navigation_map()) == 0:
+				return
+			_path_time -= delta
+			if _path_time <= 0.0:
+				_agent.target_position = _target.global_position
+				_path_time = PATH_INTERVAL
+			next_point = _agent.get_next_path_position()
+		else:
+			_path_time = 0.0
 		var speed := clampf((distance - STOP_DISTANCE) * 8.0, 90.0, SPEED)
 		velocity = ((next_point - global_position) / delta).limit_length(speed)
 	else:
@@ -69,6 +113,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _face(direction: Vector2) -> void:
+	if direction.is_zero_approx():
+		return
 	_facing_row = posmod(2 - roundi(direction.angle() / (TAU / 8.0)), 8)
 	_sprite.offset.y = CELL * 0.5 - FOOT_ROWS[_facing_row]
 

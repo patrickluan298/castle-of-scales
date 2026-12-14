@@ -1,0 +1,250 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/abertura.gd" id="opening"]
+[ext_resource type="PackedScene" path="res://scenes/kiro.tscn" id="kiro"]
+[ext_resource type="Script" path="res://scripts/interface.gd" id="hud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environments/interior-casa-de-kiro.png" id="art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environments/arredores-de-kiro-dia.png" id="fachada"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/environments/fogueira.tres" id="fire"]
+[ext_resource type="PackedScene" path="res://scenes/bau.tscn" id="bau"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/pocao-de-cura.tres" id="pocao"]
+
+[sub_resource type="Gradient" id="Ember"]
+offsets = PackedFloat32Array(0, 0.43, 1)
+colors = PackedColorArray(1, 0.84, 0.55, 1, 1, 0.58, 0.21, 0.35, 1, 0.46, 0.1, 0)
+
+[sub_resource type="GradientTexture2D" id="Glow"]
+gradient = SubResource("Ember")
+width = 160
+height = 160
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="RectangleShape2D" id="Rect_738_57"]
+size = Vector2(738, 57)
+
+[sub_resource type="RectangleShape2D" id="Rect_22_350"]
+size = Vector2(22, 350)
+
+[sub_resource type="RectangleShape2D" id="Rect_319_43"]
+size = Vector2(319, 43)
+
+[sub_resource type="RectangleShape2D" id="Rect_316_43"]
+size = Vector2(316, 43)
+
+[sub_resource type="RectangleShape2D" id="Rect_34_69"]
+size = Vector2(34, 69)
+
+[sub_resource type="RectangleShape2D" id="Rect_33_69"]
+size = Vector2(33, 69)
+
+[sub_resource type="RectangleShape2D" id="Batente"]
+size = Vector2(90, 14)
+
+[sub_resource type="RectangleShape2D" id="Rect_96_154"]
+size = Vector2(96, 154)
+
+[sub_resource type="RectangleShape2D" id="Rect_45_38"]
+size = Vector2(45, 38)
+
+[sub_resource type="RectangleShape2D" id="Rect_40_45"]
+size = Vector2(40, 45)
+
+[sub_resource type="RectangleShape2D" id="Rect_130_61"]
+size = Vector2(130, 61)
+
+[sub_resource type="RectangleShape2D" id="Rect_125_99"]
+size = Vector2(125, 99)
+
+[sub_resource type="RectangleShape2D" id="Rect_37_46"]
+size = Vector2(37, 46)
+
+[sub_resource type="RectangleShape2D" id="Rect_32_59"]
+size = Vector2(32, 59)
+
+[sub_resource type="RectangleShape2D" id="Rect_125_107"]
+size = Vector2(125, 107)
+
+[sub_resource type="RectangleShape2D" id="Rect_40_40"]
+size = Vector2(40, 40)
+
+[sub_resource type="RectangleShape2D" id="AlcancePorta"]
+size = Vector2(82, 25)
+
+[sub_resource type="CircleShape2D" id="InfusaoRange"]
+radius = 34.0
+
+[node name="CasaDeKiro" type="Node2D"]
+script = ExtResource("opening")
+
+[node name="Cenario" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("art")
+centered = false
+scale = Vector2(0.6176652254478073, 0.6179196704428425)
+
+[node name="AssoalhoSobBau" type="Polygon2D" parent="Cenario"]
+texture = ExtResource("art")
+polygon = PackedVector2Array(246, 651, 378, 651, 381, 714, 380, 737, 389, 757, 381, 765, 246, 765)
+uv = PackedVector2Array(465, 651, 573, 651, 575, 714, 574, 737, 581, 757, 575, 765, 465, 765)
+
+[node name="EscadaDePedra" type="Sprite2D" parent="Cenario"]
+position = Vector2(739, 775)
+scale = Vector2(1.291, 1.163)
+texture = ExtResource("fachada")
+centered = false
+region_enabled = true
+region_rect = Rect2(714, 653, 109, 69)
+region_filter_clip_enabled = true
+
+[node name="FogoDaLareira" type="AnimatedSprite2D" parent="."]
+position = Vector2(762, 217)
+scale = Vector2(1.04, 1.04)
+texture_filter = 1
+sprite_frames = ExtResource("fire")
+animation = &"acesa"
+autoplay = "acesa"
+
+[node name="LuzDaLareira" type="PointLight2D" parent="."]
+position = Vector2(763, 230)
+texture = SubResource("Glow")
+energy = 0.46
+
+[node name="Entrada" type="Camera2D" parent="."]
+position = Vector2(500, 300)
+
+[node name="ReturnSpawn" type="Marker2D" parent="."]
+position = Vector2(500, 449)
+
+[node name="Solidos" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="ParedeNorte" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(500.0, 159.5)
+shape = SubResource("Rect_738_57")
+
+[node name="ParedeOeste" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(133.0, 342.0)
+shape = SubResource("Rect_22_350")
+
+[node name="ParedeLeste" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(868.0, 342.0)
+shape = SubResource("Rect_22_350")
+
+[node name="ParedeSulOeste" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(296.5, 495.5)
+shape = SubResource("Rect_319_43")
+
+[node name="ParedeSulLeste" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(701.0, 495.5)
+shape = SubResource("Rect_316_43")
+
+[node name="MuretaOeste" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(438.0, 535.5)
+shape = SubResource("Rect_34_69")
+
+[node name="MuretaLeste" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(559.5, 535.5)
+shape = SubResource("Rect_33_69")
+
+[node name="PortaFechada" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(500, 481)
+shape = SubResource("Batente")
+
+[node name="Cama" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(257.0, 275.0)
+shape = SubResource("Rect_96_154")
+
+[node name="MesaDaCama" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(331.5, 256.0)
+shape = SubResource("Rect_45_38")
+
+[node name="VasoOeste" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(171.0, 288.5)
+shape = SubResource("Rect_40_45")
+
+[node name="Mesa" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(538.0, 245.5)
+shape = SubResource("Rect_130_61")
+
+[node name="Lareira" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(758.5, 216.5)
+shape = SubResource("Rect_125_99")
+
+[node name="CestoDaLareira" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(682.5, 245.0)
+shape = SubResource("Rect_37_46")
+
+[node name="FerramentasDaLareira" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(831.0, 246.5)
+shape = SubResource("Rect_32_59")
+
+[node name="Estante" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(765.5, 390.5)
+shape = SubResource("Rect_125_107")
+
+[node name="VasoSul" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(257.0, 444.0)
+shape = SubResource("Rect_40_40")
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Bau" parent="Actors" instance=ExtResource("bau")]
+position = Vector2(199, 467)
+
+[node name="OcultacaoPortaInterna" type="Polygon2D" parent="Actors"]
+position = Vector2(455.3, 479)
+texture_filter = 1
+texture = ExtResource("fachada")
+polygon = PackedVector2Array(0, -75, 90, -75, 90, -18, 85, 0, 4, 0, 0, -18)
+uv = PackedVector2Array(717, 530, 821, 530, 821, 622, 815, 652, 721, 652, 717, 622)
+
+[node name="InfusionKit" type="Area2D" parent="."]
+texture_filter = 1
+position = Vector2(325, 370)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Range" type="CollisionShape2D" parent="InfusionKit"]
+shape = SubResource("InfusaoRange")
+
+[node name="Estojo" type="Polygon2D" parent="InfusionKit"]
+polygon = PackedVector2Array(-13, -11, 13, -11, 15, -2, 13, 4, -13, 4, -15, -2)
+color = Color(0.55, 0.38, 0.24, 1)
+
+[node name="PocaoEsquerda" type="Sprite2D" parent="InfusionKit/Estojo"]
+position = Vector2(-6, -7)
+scale = Vector2(0.09, 0.09)
+texture = ExtResource("pocao")
+
+[node name="PocaoDireita" type="Sprite2D" parent="InfusionKit/Estojo"]
+position = Vector2(6, -9)
+scale = Vector2(0.09, 0.09)
+texture = ExtResource("pocao")
+
+[node name="Door" type="Area2D" parent="."]
+position = Vector2(500, 456)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Range" type="CollisionShape2D" parent="Door"]
+shape = SubResource("AlcancePorta")
+
+[node name="Protagonista" parent="Actors" instance=ExtResource("kiro")]
+position = Vector2(515, 399)
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("hud")
