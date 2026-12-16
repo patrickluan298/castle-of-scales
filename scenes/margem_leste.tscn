@@ -1,23 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/margem_leste.gd" id="banks"]
-[sub_resource type="RectangleShape2D" id="RioNorte"]
-size = Vector2(138, 167)
+[sub_resource type="RectangleShape2D" id="Marco"]
+size = Vector2(26, 13)
 
-[sub_resource type="RectangleShape2D" id="RioCentro"]
-size = Vector2(138, 204)
+[sub_resource type="RectangleShape2D" id="Poste"]
+size = Vector2(13, 24)
 
-[sub_resource type="RectangleShape2D" id="RioSul"]
-size = Vector2(138, 152)
-
-[sub_resource type="RectangleShape2D" id="Bloqueio"]
-size = Vector2(138, 102)
+[sub_resource type="RectangleShape2D" id="Folha"]
+size = Vector2(44, 18)
 
 [sub_resource type="CircleShape2D" id="Interaction"]
 radius = 41.0
 
 [sub_resource type="NavigationPolygon" id="Walkable"]
-vertices = PackedVector2Array(56, 55, 485, 55, 682, 55, 1124, 55, 56, 183, 485, 183, 682, 183, 1124, 183, 56, 249, 485, 249, 682, 249, 1124, 249, 56, 664, 485, 664, 682, 664, 1124, 664)
+vertices = PackedVector2Array(56, 55, 485, 55, 682, 55, 1124, 55, 56, 210, 485, 210, 682, 210, 1124, 210, 56, 234, 485, 234, 682, 234, 1124, 234, 56, 664, 485, 664, 682, 664, 1124, 664)
 polygons = [PackedInt32Array(0, 1, 5, 4), PackedInt32Array(2, 3, 7, 6), PackedInt32Array(4, 5, 9, 8), PackedInt32Array(5, 6, 10, 9), PackedInt32Array(6, 7, 11, 10), PackedInt32Array(8, 9, 13, 12), PackedInt32Array(10, 11, 15, 14)]
 
 [node name="MargemLeste" type="Node2D"]
@@ -30,11 +27,9 @@ start_position = Vector2(480, 516)
 end_position = Vector2(687, 516)
 
 [node name="BloqueioVau" type="StaticBody2D" parent="Cenario"]
-position = Vector2(583, 517)
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Cenario/BloqueioVau"]
-shape = SubResource("Bloqueio")
 disabled = true
 
 [node name="Navegacao" type="NavigationRegion2D" parent="."]
@@ -44,16 +39,26 @@ navigation_polygon = SubResource("Walkable")
 collision_mask = 0
 
 [node name="RioNorte" type="CollisionShape2D" parent="Solidos"]
-position = Vector2(583, 83.5)
-shape = SubResource("RioNorte")
 
 [node name="RioCentro" type="CollisionShape2D" parent="Solidos"]
-position = Vector2(583, 364)
-shape = SubResource("RioCentro")
 
 [node name="RioSul" type="CollisionShape2D" parent="Solidos"]
-position = Vector2(583, 644)
-shape = SubResource("RioSul")
+
+[node name="BaseDaInscricao" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(813, 292)
+shape = SubResource("Marco")
+
+[node name="PosteOeste" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(1036.5, 244)
+shape = SubResource("Poste")
+
+[node name="PosteLeste" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(1093.5, 244)
+shape = SubResource("Poste")
+
+[node name="FolhaDoPortao" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(1065, 244)
+shape = SubResource("Folha")
 
 [node name="ReturnSpawn" type="Marker2D" parent="."]
 position = Vector2(149, 521)

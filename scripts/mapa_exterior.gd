@@ -15,6 +15,8 @@ const VALE := 2
 const LESTE := 3
 const TRILHA_ORIGEM := Vector2(1536, 1536)
 const MARGEM_ORIGEM := Vector2(2304, 768)
+const MARGEM_TAMANHO := Vector2(1184, 768)
+const RIO_DA_MARGEM := Rect2(514, 0, 138, MARGEM_TAMANHO.y)
 const VARANDA := Vector2(768, 696)
 const CRUZ := Vector2(768, 1290)
 
@@ -23,7 +25,7 @@ const SETORES := {
 	CRUZAMENTO: {"limites": Rect2(-512, 1024, 2816, 512), "area": FORA},
 	PINHAL: {"limites": Rect2(0, 1536, 1536, 832), "area": FORA},
 	TRILHA: {"limites": Rect2(TRILHA_ORIGEM, Vector2(1280, 832)), "area": VALE, "cena": "res://scenes/trilha_do_vale.tscn"},
-	MARGEM: {"limites": Rect2(MARGEM_ORIGEM, Vector2(1184, 768)), "area": LESTE, "cena": "res://scenes/margem_leste.tscn"},
+	MARGEM: {"limites": Rect2(MARGEM_ORIGEM, MARGEM_TAMANHO), "area": LESTE, "cena": "res://scenes/margem_leste.tscn"},
 	ABRIGO: {"limites": Rect2(2304, 384, 1184, 384), "area": LESTE},
 	CAMINHO_DO_ABRIGO: {"limites": Rect2(1536, 384, 768, 640), "area": FORA},
 }

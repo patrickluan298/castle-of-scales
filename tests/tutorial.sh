@@ -13,7 +13,7 @@ mkdir "$dados/teclado" "$dados/toque" "$dados/trilha" "$dados/relogio" "$dados/c
 mkdir "$dados/porta-teclado" "$dados/porta-toque"
 mkdir "$dados/baus-teclado" "$dados/baus-toque" "$dados/bau-versao-4" "$dados/bau-versao-5"
 mkdir "$dados/passos-teclado" "$dados/passos-toque"
-mkdir "$dados/brasa-toque" "$dados/mundo" "$dados/mundo-toque"
+mkdir "$dados/brasa-toque" "$dados/mundo" "$dados/mundo-toque" "$dados/colisoes"
 
 executar() {
   local fase=$1
@@ -131,3 +131,13 @@ executar mundo_migrado
 export XDG_DATA_HOME="$dados/mundo-toque"
 executar mundo_continuo --touch
 executar mundo_retomado --touch
+
+
+export XDG_DATA_HOME="$dados/colisoes"
+auditoria=$(CASTLE_TEST_DATA_HOME="$XDG_DATA_HOME" godot --headless --path "$projeto" \
+  --fixed-fps 60 --quit-after 1800 --script res://tests/colisoes.gd 2>&1) || {
+  printf '%s\n' "$auditoria" >&2
+  exit 1
+}
+printf '%s\n' "$auditoria"
+[[ "$auditoria" == *"PASS colisoes"* && "$auditoria" != *'SCRIPT ERROR:'* && "$auditoria" != *'ERROR:'* ]]

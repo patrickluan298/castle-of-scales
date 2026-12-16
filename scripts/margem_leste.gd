@@ -3,9 +3,11 @@ extends Node2D
 const Relogio := preload("res://scripts/relogio_do_mundo.gd")
 const Brasa := preload("res://scripts/brasa.gd")
 const Player := preload("res://scripts/protagonista.gd")
-const FAIXA_VAU := Rect2(500, 450, 166, 133)
-const RIO := Rect2(514, 0, 138, 720)
-const NORTE := 216.0
+const Mapa := preload("res://scripts/mapa_exterior.gd")
+const RIO := Mapa.RIO_DA_MARGEM
+const PASSAGEM_PONTE := Vector2(190, 246)
+const PASSAGEM_VAU := Vector2(486, 548)
+const FAIXA_VAU := Rect2(RIO.position.x - 18.0, PASSAGEM_VAU.x - 18.0, RIO.size.x + 36.0, PASSAGEM_VAU.y - PASSAGEM_VAU.x + 36.0)
 const SUL := 516.0
 
 var estado := -1
@@ -14,6 +16,22 @@ var inscricao_acesa := false
 
 @onready var bloqueio: CollisionShape2D = $BloqueioVau/Shape
 @onready var ligacao: NavigationLink2D = $LigacaoVau
+@onready var folha_do_portao: CollisionShape2D = $"../Solidos/FolhaDoPortao"
+
+
+func _ready() -> void:
+	# A água chega às divisas do setor. Somente as duas travessias recortam o rio.
+	_configurar_segmento($"../Solidos/RioNorte", RIO.position.y, PASSAGEM_PONTE.x)
+	_configurar_segmento($"../Solidos/RioCentro", PASSAGEM_PONTE.y, PASSAGEM_VAU.x)
+	_configurar_segmento($"../Solidos/RioSul", PASSAGEM_VAU.y, RIO.end.y)
+	_configurar_segmento(bloqueio, PASSAGEM_VAU.x - 1.0, PASSAGEM_VAU.y + 1.0)
+
+
+func _configurar_segmento(colisor: CollisionShape2D, de: float, ate: float) -> void:
+	var retangulo := RectangleShape2D.new()
+	retangulo.size = Vector2(RIO.size.x, ate - de)
+	colisor.position = Vector2(RIO.get_center().x, (de + ate) * 0.5)
+	colisor.shape = retangulo
 
 
 func atualizar_vau(novo: Relogio.Vau, jogador: Player, companheiro: Brasa) -> bool:
@@ -35,6 +53,7 @@ func atualizar_vau(novo: Relogio.Vau, jogador: Player, companheiro: Brasa) -> bo
 
 
 func atualizar_marcos(portao: bool, inscricao: bool) -> void:
+	folha_do_portao.set_deferred("disabled", portao)
 	portao_aberto = portao
 	inscricao_acesa = inscricao
 	queue_redraw()
@@ -60,7 +79,7 @@ func _draw() -> void:
 
 
 func _desenhar_ponte() -> void:
-	draw_rect(Rect2(493, 190, 181, 56), Color("#4d3f31"))
+	draw_rect(Rect2(493, PASSAGEM_PONTE.x, 181, PASSAGEM_PONTE.y - PASSAGEM_PONTE.x), Color("#4d3f31"))
 	for x in range(496, 675, 12):
 		draw_rect(Rect2(x, 192, 10, 49), Color("#ab825a") if x % 5 else Color("#997450"))
 	draw_line(Vector2(491, 191), Vector2(676, 191), Color("#d3aa76"), 5)

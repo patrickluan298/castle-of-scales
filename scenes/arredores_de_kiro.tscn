@@ -81,6 +81,9 @@ radius = 15.0
 [sub_resource type="CircleShape2D" id="Circle90"]
 radius = 90.0
 
+[sub_resource type="RectangleShape2D" id="BatenteExterno"]
+size = Vector2(112, 14)
+
 [sub_resource type="RectangleShape2D" id="AlcancePorta"]
 size = Vector2(86, 37)
 
@@ -419,6 +422,10 @@ shape = SubResource("Rect_661_47")
 
 [node name="ParedesDaCasa" type="CollisionPolygon2D" parent="Solidos"]
 polygon = PackedVector2Array(476, 392, 1066, 392, 1066, 675, 824, 675, 824, 651, 714, 651, 714, 675, 476, 675)
+
+[node name="PortaFechada" type="CollisionShape2D" parent="Solidos"]
+position = Vector2(769, 662)
+shape = SubResource("BatenteExterno")
 
 [node name="Anexo" type="CollisionShape2D" parent="Solidos"]
 position = Vector2(444.5, 584.0)

@@ -55,7 +55,7 @@ godot --headless --path . --editor --import --quit
 godot --headless --path . --quit-after 30
 ```
 
-Após importar, execute `bash tests/tutorial.sh`. A suíte usa teclado e toque simulado, salvamentos temporários e reabertura em processos separados. Ela cobre o tutorial, o combate, a chuva, a cura, os fusos, Brasa, a travessia contínua, a descarga dos setores, a retomada no ponto salvo e a migração de partidas antigas.
+Após importar, execute `bash tests/tutorial.sh`. A suíte usa teclado e toque simulado, salvamentos temporários e reabertura em processos separados. Ela cobre o tutorial, o combate, a chuva, a cura, os fusos, Brasa, a travessia contínua, a descarga dos setores, a retomada no ponto salvo e a migração de partidas antigas. A etapa de colisões verifica os sólidos e as divisas dos sete setores, caminhada e esquiva no batente, abertura das passagens e colisão do rio com o vau aberto e alagado. Veja a [auditoria de colisões](docs/auditoria-colisoes.md) para o escopo e o comando isolado.
 
 ## Pendente em iPhone físico
 
