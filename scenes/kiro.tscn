@@ -7,9 +7,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ataque-espada.wav" id="som_ataque"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/caminhada-passo-1.wav" id="passo_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/caminhada-passo-2.wav" id="passo_2"]
-
-[sub_resource type="CircleShape2D" id="Circle13"]
-radius = 13.0
+[ext_resource type="Shape2D" path="res://scenes/colisao_no_chao.tres" id="colisao_no_chao"]
 
 [sub_resource type="AudioStreamRandomizer" id="Passos"]
 playback_mode = 2
@@ -25,7 +23,7 @@ script = ExtResource("player")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -5)
-shape = SubResource("Circle13")
+shape = ExtResource("colisao_no_chao")
 
 [node name="SomAtaque" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("som_ataque")

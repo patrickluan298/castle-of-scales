@@ -1,11 +1,22 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/abertura.gd" id="opening"]
-[ext_resource type="PackedScene" path="res://scenes/kiro.tscn" id="kiro"]
-[ext_resource type="Script" path="res://scripts/interface.gd" id="hud"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environments/arredores-de-kiro-dia.png" id="art"]
 [ext_resource type="PackedScene" path="res://scenes/bau.tscn" id="bau"]
 [ext_resource type="Script" path="res://scripts/boneco_de_treino.gd" id="dummy"]
+[ext_resource type="NavigationPolygon" path="res://scenes/navegacao_quintal.tres" id="navegacao"]
+[ext_resource type="Shader" path="res://scripts/recorte_lenha.gdshader" id="recorte_lenha"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/environments/mundo/jardim.png" id="jardim"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environments/mundo/cercas.png" id="cercas"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environments/mundo/horta.png" id="horta"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environments/mundo/rochas.png" id="rochas"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environments/mundo/casa.png" id="casa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environments/mundo/carvalho.png" id="carvalho"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environments/mundo/arvore.png" id="arvore"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environments/mundo/bosque.png" id="bosque"]
+
+[sub_resource type="ShaderMaterial" id="RecorteGrama"]
+shader = ExtResource("recorte_lenha")
 
 [sub_resource type="RectangleShape2D" id="Rect_1457_31"]
 size = Vector2(1457, 31)
@@ -22,9 +33,6 @@ size = Vector2(669, 47)
 [sub_resource type="RectangleShape2D" id="Rect_661_47"]
 size = Vector2(661, 47)
 
-[sub_resource type="RectangleShape2D" id="Rect_205_21"]
-size = Vector2(205, 21)
-
 [sub_resource type="RectangleShape2D" id="Rect_69_154"]
 size = Vector2(69, 154)
 
@@ -34,14 +42,8 @@ size = Vector2(30, 74)
 [sub_resource type="RectangleShape2D" id="Rect_29_74"]
 size = Vector2(29, 74)
 
-[sub_resource type="RectangleShape2D" id="Rect_124_96"]
-size = Vector2(124, 96)
-
 [sub_resource type="RectangleShape2D" id="Rect_207_105"]
 size = Vector2(207, 105)
-
-[sub_resource type="RectangleShape2D" id="Rect_102_65"]
-size = Vector2(102, 65)
 
 [sub_resource type="RectangleShape2D" id="Rect_131_68"]
 size = Vector2(131, 68)
@@ -82,17 +84,315 @@ radius = 90.0
 [sub_resource type="RectangleShape2D" id="AlcancePorta"]
 size = Vector2(86, 37)
 
-[sub_resource type="RectangleShape2D" id="TrailGateRange"]
-size = Vector2(92, 60)
-
 [node name="ArredoresDeKiro" type="Node2D"]
-script = ExtResource("opening")
-area = 1
 
-[node name="Cenario" type="Sprite2D" parent="."]
-texture_filter = 1
-texture = ExtResource("art")
+[node name="VegetacaoDoJardim" type="Node2D" parent="."]
+
+[node name="FloresDoLanternimNoroeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(128, 70)
+texture = ExtResource("jardim")
 centered = false
+region_enabled = true
+region_rect = Rect2(128, 70, 89, 70)
+region_filter_clip_enabled = true
+
+[node name="LavandaNoroeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(220, 66)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(220, 66, 53, 60)
+region_filter_clip_enabled = true
+
+[node name="JardineiraNoroeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(72, 137)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(72, 137, 85, 75)
+region_filter_clip_enabled = true
+
+[node name="PedraComFloresNoroeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(153, 142)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(153, 142, 83, 63)
+region_filter_clip_enabled = true
+
+[node name="FloresAmarelasDoOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(204, 175)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(204, 175, 52, 56)
+region_filter_clip_enabled = true
+
+[node name="FloresDaClareiraOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(262, 171)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(262, 171, 65, 56)
+region_filter_clip_enabled = true
+
+[node name="FloresRosasDoNorte" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(441, 132)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(441, 132, 58, 60)
+region_filter_clip_enabled = true
+
+[node name="JardineiraDoNorte" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(500, 72)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(500, 72, 136, 70)
+region_filter_clip_enabled = true
+
+[node name="PedraDoNorte" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(622, 71)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(622, 71, 74, 54)
+region_filter_clip_enabled = true
+
+[node name="ArbustosDoNorteLeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(935, 66)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(935, 66, 145, 67)
+region_filter_clip_enabled = true
+
+[node name="FlorDaCurvaOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(212, 330)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(212, 330, 50, 56)
+region_filter_clip_enabled = true
+
+[node name="ErvasRoxasDoOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(60, 266)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(60, 266, 88, 88)
+region_filter_clip_enabled = true
+
+[node name="FloresDaCercaOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(54, 372)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(54, 372, 92, 91)
+region_filter_clip_enabled = true
+
+[node name="FloresRosasDaCercaOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(53, 534)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(53, 534, 61, 49)
+region_filter_clip_enabled = true
+
+[node name="FloresAmarelasDaCercaOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(59, 581)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(59, 581, 77, 74)
+region_filter_clip_enabled = true
+
+[node name="FloresBrancasDaCercaOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(67, 660)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(67, 660, 84, 86)
+region_filter_clip_enabled = true
+
+[node name="LavandaDaCercaOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(64, 744)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(64, 744, 71, 62)
+region_filter_clip_enabled = true
+
+[node name="VegetacaoSudoeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(95, 789)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(95, 789, 111, 100)
+region_filter_clip_enabled = true
+
+[node name="ArbustosSudoeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(185, 826)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(185, 826, 121, 91)
+region_filter_clip_enabled = true
+
+[node name="PedraSudoeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(296, 871)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(296, 871, 97, 61)
+region_filter_clip_enabled = true
+
+[node name="VegetacaoDoPortaoOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(477, 856)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(477, 856, 161, 71)
+region_filter_clip_enabled = true
+
+[node name="FlorBrancaDoPortaoOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(568, 980)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(568, 980, 73, 40)
+region_filter_clip_enabled = true
+
+[node name="FloresDoPortaoOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(411, 966)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(411, 966, 58, 44)
+region_filter_clip_enabled = true
+
+[node name="FloresDoPortaoLeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(891, 967)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(891, 967, 64, 48)
+region_filter_clip_enabled = true
+
+[node name="FloresDaCercaSulLeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(1050, 972)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(1050, 972, 102, 45)
+region_filter_clip_enabled = true
+
+[node name="FloresDaChaminéLeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(1061, 484)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(1061, 484, 97, 75)
+region_filter_clip_enabled = true
+
+[node name="PedraComLavandaLeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(1070, 539)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(1070, 539, 127, 96)
+region_filter_clip_enabled = true
+
+[node name="FloresDaFachadaOeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(510, 662)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(510, 662, 119, 66)
+region_filter_clip_enabled = true
+
+[node name="FloresDaFachadaLeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(888, 648)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(888, 648, 92, 61)
+region_filter_clip_enabled = true
+
+[node name="PedraDaFachada" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(416, 726)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(416, 726, 79, 57)
+region_filter_clip_enabled = true
+
+[node name="PedraDoJardim" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(926, 708)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(926, 708, 63, 50)
+region_filter_clip_enabled = true
+
+[node name="LavandaLeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(1371, 315)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(1371, 315, 104, 71)
+region_filter_clip_enabled = true
+
+[node name="FloresDaCurvaLeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(1408, 475)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(1408, 475, 65, 70)
+region_filter_clip_enabled = true
+
+[node name="FloresDaCercaLeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(1405, 773)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(1405, 773, 66, 60)
+region_filter_clip_enabled = true
+
+[node name="ArbustosSudeste" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(1290, 820)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(1290, 820, 122, 100)
+region_filter_clip_enabled = true
+
+[node name="FloresDaHorta" type="Sprite2D" parent="VegetacaoDoJardim"]
+position = Vector2(1209, 727)
+texture = ExtResource("jardim")
+centered = false
+region_enabled = true
+region_rect = Rect2(1209, 727, 97, 76)
+region_filter_clip_enabled = true
+
+[node name="Cercas" type="Sprite2D" parent="."]
+position = Vector2(30, 24)
+texture = ExtResource("cercas")
+centered = false
+
+[node name="Horta" type="Sprite2D" parent="."]
+position = Vector2(998, 671)
+texture = ExtResource("horta")
+centered = false
+
+[node name="Rochas" type="Sprite2D" parent="."]
+position = Vector2(1342, 395)
+texture = ExtResource("rochas")
+centered = false
+
+[node name="Navegacao" type="NavigationRegion2D" parent="."]
+navigation_polygon = ExtResource("navegacao")
 
 [node name="Solidos" type="StaticBody2D" parent="."]
 collision_mask = 0
@@ -117,10 +417,6 @@ shape = SubResource("Rect_669_47")
 position = Vector2(1154.5, 957.5)
 shape = SubResource("Rect_661_47")
 
-[node name="FimDoCaminho" type="CollisionShape2D" parent="Solidos"]
-position = Vector2(774.5, 1013.5)
-shape = SubResource("Rect_205_21")
-
 [node name="ParedesDaCasa" type="CollisionPolygon2D" parent="Solidos"]
 polygon = PackedVector2Array(476, 392, 1066, 392, 1066, 675, 824, 675, 824, 651, 714, 651, 714, 675, 476, 675)
 
@@ -136,17 +432,21 @@ shape = SubResource("Rect_30_74")
 position = Vector2(845.5, 686.0)
 shape = SubResource("Rect_29_74")
 
-[node name="Lenha" type="CollisionShape2D" parent="Solidos"]
-position = Vector2(301.0, 556.0)
-shape = SubResource("Rect_124_96")
+[node name="Lenha" type="CollisionPolygon2D" parent="Solidos"]
+position = Vector2(0, 605)
+polygon = PackedVector2Array(234, -30, 244, -77, 259, -115, 301, -122, 325, -122, 346, -104, 370, -96, 367, -53, 358, 0, 236, 1)
 
 [node name="Canteiro" type="CollisionShape2D" parent="Solidos"]
 position = Vector2(1109.5, 755.5)
 shape = SubResource("Rect_207_105")
 
-[node name="Barris" type="CollisionShape2D" parent="Solidos"]
-position = Vector2(1263.0, 700.5)
-shape = SubResource("Rect_102_65")
+[node name="BarrilEsquerdo" type="CollisionPolygon2D" parent="Solidos"]
+position = Vector2(1239, 725)
+polygon = PackedVector2Array(-28, -41, -22, -63, -12, -73, 8, -73, 22, -64, 29, -41, 27, -17, 16, -5, 0, 1, -15, -2, -25, -14)
+
+[node name="BarrilDireito" type="CollisionPolygon2D" parent="Solidos"]
+position = Vector2(1288, 742)
+polygon = PackedVector2Array(-31, -43, -24, -60, -12, -71, 10, -72, 23, -64, 31, -44, 28, -21, 19, -7, 8, 0, -9, 1, -22, -8, -29, -23)
 
 [node name="Carvalho" type="CollisionShape2D" parent="Solidos"]
 position = Vector2(1256.5, 355.0)
@@ -191,19 +491,53 @@ shape = SubResource("Rect_57_30")
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
 
-[node name="OcultacaoCasa" type="Polygon2D" parent="Actors"]
-position = Vector2(0, 675)
-texture = ExtResource("art")
-texture_filter = 1
-polygon = PackedVector2Array(463, -286, 478, -288, 483, -320, 884, -320, 892, -336, 930, -336, 944, -320, 1050, -320, 1073, -287, 1083, -178, 1070, -166, 1067, -2, 855, 0, 855, -28, 680, -28, 680, 0, 413, -18, 405, -153, 399, -163, 404, -213, 464, -236)
-uv = PackedVector2Array(463, 389, 478, 387, 483, 355, 884, 355, 892, 339, 930, 339, 944, 355, 1050, 355, 1073, 388, 1083, 497, 1070, 509, 1067, 673, 855, 675, 855, 647, 680, 647, 680, 675, 413, 657, 405, 522, 399, 512, 404, 462, 464, 439)
+[node name="OcultacaoCasa" type="Sprite2D" parent="Actors"]
+position = Vector2(397, 675)
+offset = Vector2(0, -340)
+texture = ExtResource("casa")
+centered = false
 
-[node name="OcultacaoCarvalho" type="Polygon2D" parent="Actors"]
-position = Vector2(0, 378)
+[node name="OcultacaoCarvalho" type="Sprite2D" parent="Actors"]
+position = Vector2(1028, 378)
+offset = Vector2(0, -357)
+texture = ExtResource("carvalho")
+centered = false
+
+[node name="ArvoreNoroeste" type="Sprite2D" parent="Actors"]
+position = Vector2(274, 177)
+offset = Vector2(0, -177)
+texture = ExtResource("arvore")
+centered = false
+
+[node name="ArvoreOeste" type="Sprite2D" parent="Actors"]
+position = Vector2(62, 346)
+offset = Vector2(0, -130)
+texture = ExtResource("bosque")
+centered = false
+
+[node name="OcultacaoLenha" type="Polygon2D" parent="Actors"]
+material = SubResource("RecorteGrama")
+position = Vector2(0, 605)
 texture = ExtResource("art")
 texture_filter = 1
-polygon = PackedVector2Array(1122, -236, 1148, -294, 1251, -324, 1344, -309, 1402, -255, 1435, -180, 1422, -106, 1363, -57, 1312, -59, 1281, -51, 1203, -59, 1139, -79, 1076, -103, 1040, -152, 1048, -199)
-uv = PackedVector2Array(1122, 142, 1148, 84, 1251, 54, 1344, 69, 1402, 123, 1435, 198, 1422, 272, 1363, 321, 1312, 319, 1281, 327, 1203, 319, 1139, 299, 1076, 275, 1040, 226, 1048, 179)
+polygon = PackedVector2Array(232, -25, 238, -70, 242, -84, 251, -86, 258, -116, 272, -117, 276, -107, 290, -117, 301, -124, 325, -122, 335, -111, 345, -107, 352, -91, 356, -97, 368, -98, 372, -87, 367, -42, 362, -11, 358, 1, 344, 2, 342, -7, 252, -7, 247, 2, 236, 2, 232, -7)
+uv = PackedVector2Array(232, 580, 238, 535, 242, 521, 251, 519, 258, 489, 272, 488, 276, 498, 290, 488, 301, 481, 325, 483, 335, 494, 345, 498, 352, 514, 356, 508, 368, 507, 372, 518, 367, 563, 362, 594, 358, 606, 344, 607, 342, 598, 252, 598, 247, 607, 236, 607, 232, 598)
+
+[node name="OcultacaoBarrilEsquerdo" type="Polygon2D" parent="Actors"]
+material = SubResource("RecorteGrama")
+position = Vector2(1239, 725)
+texture = ExtResource("art")
+texture_filter = 1
+polygon = PackedVector2Array(-29, -41, -25, -56, -19, -67, -10, -74, 6, -75, 17, -70, 24, -63, 28, -50, 22, -42, 18, -26, 19, -8, 9, -3, 0, 1, -12, 0, -21, -6, -27, -19)
+uv = PackedVector2Array(1210, 684, 1214, 669, 1220, 658, 1229, 651, 1245, 650, 1256, 655, 1263, 662, 1267, 675, 1261, 683, 1257, 699, 1258, 717, 1248, 722, 1239, 726, 1227, 725, 1218, 719, 1212, 706)
+
+[node name="OcultacaoBarrilDireito" type="Polygon2D" parent="Actors"]
+material = SubResource("RecorteGrama")
+position = Vector2(1288, 742)
+texture = ExtResource("art")
+texture_filter = 1
+polygon = PackedVector2Array(-32, -43, -27, -56, -21, -65, -12, -71, 8, -73, 20, -68, 27, -59, 32, -44, 29, -21, 24, -11, 16, -4, 7, 1, -8, 1, -17, -3, -24, -10, -29, -21)
+uv = PackedVector2Array(1256, 699, 1261, 686, 1267, 677, 1276, 671, 1296, 669, 1308, 674, 1315, 683, 1320, 698, 1317, 721, 1312, 731, 1304, 738, 1295, 743, 1280, 743, 1271, 739, 1264, 732, 1259, 721)
 
 [node name="Bau" parent="Actors" instance=ExtResource("bau")]
 position = Vector2(275, 641)
@@ -239,51 +573,3 @@ shape = SubResource("AlcancePorta")
 
 [node name="ReturnSpawn" type="Marker2D" parent="."]
 position = Vector2(768, 696)
-
-[node name="TrailSpawn" type="Marker2D" parent="."]
-position = Vector2(769, 882)
-
-[node name="TrailGate" type="Area2D" parent="."]
-position = Vector2(769, 965)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-
-[node name="Range" type="CollisionShape2D" parent="TrailGate"]
-shape = SubResource("TrailGateRange")
-
-[node name="TrailSign" type="Label" parent="TrailGate"]
-offset_left = -56.0
-offset_top = -18.0
-offset_right = 56.0
-offset_bottom = 6.0
-theme_override_colors/font_color = Color(0.98, 0.89, 0.70, 1.0)
-theme_override_colors/font_outline_color = Color(0.09, 0.14, 0.1, 1.0)
-theme_override_constants/outline_size = 6
-text = "Trilha do Vale"
-horizontal_alignment = 1
-
-[node name="Protagonista" parent="Actors" instance=ExtResource("kiro")]
-position = Vector2(768, 696)
-
-[node name="Camera2D" type="Camera2D" parent="Actors/Protagonista"]
-position = Vector2(0, -42)
-zoom = Vector2(0.95, 0.95)
-limit_left = 0
-limit_top = 0
-limit_right = 1536
-limit_bottom = 1024
-position_smoothing_enabled = true
-position_smoothing_speed = 7
-
-[node name="Interface" type="CanvasLayer" parent="."]
-
-[node name="HUD" type="Control" parent="Interface"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("hud")

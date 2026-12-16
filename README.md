@@ -7,10 +7,10 @@ Protótipo de um Action RPG 2D top-down para iOS, em português, feito em Godot 
 1. Importe `project.godot` no Godot 4.8 e pressione **F5**. Em uma partida nova, Kiro começa dentro de casa.
 2. Aproxime-se da porta ao sul e interaja para sair. Kiro aparece na escada, de costas para a porta. Desça pelo caminho de pedras, siga pelo lado esquerdo e abra o baú junto à pilha de lenha.
 3. Abra o inventário e equipe a espada de treino. Feche o inventário, contorne a casa e vá até a clareira ao norte.
-4. Vire Kiro na direção do boneco e ataque de perto. O primeiro acerto válido conclui a missão e concede **40 XP**.
-5. Saia pelo portão sul do quintal para entrar na **Trilha do Vale**. O mirante fica no desvio ao sul. Nas ruínas, esquive quando o golpe da sentinela estiver prestes a atingir Kiro e aproveite a recuperação dela para atacar.
-6. Derrote a sentinela para ganhar **60 XP**, chegar ao **nível 2** e reduzir o custo da esquiva de 28 para 18 de estamina. O atalho perto das ruínas volta à casa. A saída sudeste leva à **Margem Leste**.
-7. Procure **Brasa** no desvio do mirante, ao sul da trilha. Ele acompanha Kiro pela trilha e pela Margem Leste. Na outra margem, aproxime Brasa da inscrição para que ele a ilumine.
+4. Vire Kiro na direção do boneco e ataque de perto. Cada acerto válido concede **5 XP**. O primeiro também conclui a missão e concede o bônus único de **40 XP**.
+5. Depois do treino, desça pelo portão sul do quintal e siga ao sul do cruzamento até a **Trilha do Vale**. O caminho oeste termina em uma barreira natural. O mirante fica no desvio ao sul. Nas ruínas, esquive quando o golpe da sentinela estiver prestes a atingir Kiro e aproveite a recuperação dela para atacar.
+6. Derrote a sentinela para ganhar **60 XP** e reduzir o custo da esquiva de 28 para 18 de estamina. Kiro chega ao **nível 2** ao acumular 100 XP. A vitória libera o atalho ao norte das ruínas e a passagem leste do cruzamento para a **Margem Leste**. Para voltar à casa, siga o calçamento ao norte e interaja com a porta.
+7. Procure **Brasa** no desvio do mirante, ao sul da trilha. Após ser recrutado, ele acompanha Kiro entre áreas. Use **B** ou o botão **Brasa · Esperar** para deixá-lo no lugar. Volte à mesma área e use **Brasa · Seguir** para chamá-lo de novo. Na Margem Leste, aproxime Brasa da inscrição para que ele a ilumine.
 8. Na Margem Leste, atravesse o rio para abrir o **portão do abrigo**, um atalho para casa. Quando o vau fechar, siga a sinalização para usar a ponte alta ao norte.
 
 | Plataforma | Mover | Interagir | Inventário | Atacar | Esquivar | Fúria |
@@ -24,7 +24,7 @@ Na casa, recolha as duas **poções de cura** junto à cama. Abra o inventário 
 
 Ataques e esquivas consomem estamina, que se recupera após uma pausa. Acertos na sentinela e esquivas no último instante carregam fúria. Quando a barra enche, use a técnica de fúria para desferir um golpe mais forte.
 
-O jogo salva ao trocar de área, receber dano, recolher ou usar poções e avançar nas missões. A vida atual acompanha Kiro entre áreas. Ao cair em combate, ele retorna à casa com a vida restaurada e o progresso preservado. Ao reabrir, Kiro retoma no ponto seguro da última área salva com o inventário, o progresso de Brasa e as rotas disponíveis à hora registrada. Se aparecer **Falha ao salvar**, use **Tentar novamente** ou pressione **T**.
+O jogo salva ao trocar de área, receber dano, recolher ou usar poções e avançar nas missões. A vida atual acompanha Kiro entre áreas. Ao cair em combate, ele retorna à casa com a vida restaurada e o progresso preservado. Ao reabrir no exterior, Kiro volta ao último ponto caminhável salvo, com o inventário, o progresso de Brasa e as rotas disponíveis à hora registrada. Se a cheia bloquear esse ponto, ele reaparece junto ao vau, em terra firme. Se aparecer **Falha ao salvar**, use **Tentar novamente** ou pressione **T**.
 
 O relógio do mundo começa às **08:00**. Um segundo de jogo ativo avança três minutos no vale. O relógio pausa enquanto o inventário está aberto ou o aplicativo está em segundo plano. A hora é gravada nas trocas de área, a cada 10 segundos de jogo ativo e ao sair pela janela ou colocar o aplicativo em segundo plano.
 
@@ -36,7 +36,9 @@ Para testar dano e morte na cena jogável, execute `godot --path . -- --testar-a
 
 ## Estrutura
 
-A casa, o quintal, a Trilha do Vale e a Margem Leste ficam em `scenes/` e compartilham a cena de Kiro. A arte da casa e do quintal fica em `assets/sprites/environments/` e a lareira usa oito quadros de `fogueira-64.png`. Os sprites de repouso, caminhada, ataque, dano e morte do Kiro ficam em `assets/sprites/characters/kiro/128/`, com quadros de 128×128 nas oito direções. O ataque usa três folhas alinhadas para corpo, espada e luva. Os colisores são editáveis no Godot.
+A casa usa uma cena própria. O quintal, a Trilha do Vale e a Margem Leste compõem `scenes/mundo_exterior.tscn`, com uma câmera, um HUD e um Kiro compartilhados durante a exploração. O piso usa camadas de tiles globais, com paginação visual pela câmera. As cenas de setor carregam objetos e colisões. Para conectar um setor, cadastre seus limites, sua área e suas passagens em `scripts/mapa_exterior.gd` e, quando houver objetos próprios, associe a cena do setor.
+
+A arte da casa e do quintal fica em `assets/sprites/environments/` e a lareira usa oito quadros de `fogueira-64.png`. Os sprites de repouso, caminhada, ataque, dano e morte do Kiro ficam em `assets/sprites/characters/kiro/128/`, com quadros de 128×128 nas oito direções. O ataque usa três folhas alinhadas para corpo, espada e luva. Os colisores são editáveis no Godot.
 
 ## Verificações no Linux
 
@@ -53,7 +55,7 @@ godot --headless --path . --editor --import --quit
 godot --headless --path . --quit-after 30
 ```
 
-Após importar, execute `bash tests/tutorial.sh`. A suíte usa teclado e toque simulado, salvamentos temporários e reabertura em processos separados. Ela cobre o tutorial, o combate, a chuva, a cura, os fusos, Brasa e a retomada com o vau alagado e depois da cheia.
+Após importar, execute `bash tests/tutorial.sh`. A suíte usa teclado e toque simulado, salvamentos temporários e reabertura em processos separados. Ela cobre o tutorial, o combate, a chuva, a cura, os fusos, Brasa, a travessia contínua, a descarga dos setores, a retomada no ponto salvo e a migração de partidas antigas.
 
 ## Pendente em iPhone físico
 

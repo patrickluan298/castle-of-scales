@@ -13,12 +13,13 @@ mkdir "$dados/teclado" "$dados/toque" "$dados/trilha" "$dados/relogio" "$dados/c
 mkdir "$dados/porta-teclado" "$dados/porta-toque"
 mkdir "$dados/baus-teclado" "$dados/baus-toque" "$dados/bau-versao-4" "$dados/bau-versao-5"
 mkdir "$dados/passos-teclado" "$dados/passos-toque"
+mkdir "$dados/brasa-toque" "$dados/mundo" "$dados/mundo-toque"
 
 executar() {
   local fase=$1
   shift
   local saida
-  if ! saida=$(CASTLE_TEST_DATA_HOME="$XDG_DATA_HOME" godot --headless --path "$projeto" --fixed-fps 60 --quit-after 3000 \
+  if ! saida=$(CASTLE_TEST_DATA_HOME="$XDG_DATA_HOME" godot --headless --path "$projeto" --fixed-fps 60 --quit-after 10000 \
     --script res://tests/tutorial.gd -- "$fase" "$@" 2>&1); then
     printf '%s\n' "$saida" >&2
     return 1
@@ -82,9 +83,12 @@ for fase in trilha visao risco vencer trilha_salva; do
 done
 
 export XDG_DATA_HOME="$dados/trilha"
-for fase in pegar equipar treinar retomar trilha; do
+for fase in pegar equipar treinar retomar; do
   executar "$fase"
 done
+cp -a "$dados/trilha/." "$dados/mundo/"
+cp -a "$dados/trilha/." "$dados/mundo-toque/"
+executar trilha
 cp -a "$dados/trilha/." "$dados/chuva/"
 for fase in visao risco vencer trilha_salva; do
 	executar "$fase"
@@ -100,6 +104,14 @@ executar formato_antigo 3
 for fase in infusoes infusoes_retomadas margem margem_retomada margem_apos_cheia; do
   executar "$fase"
 done
+cp -a "$dados/margem/." "$dados/brasa-toque/"
+executar formato_antigo 6
+executar brasa_espera
+executar brasa_retomado
+
+export XDG_DATA_HOME="$dados/brasa-toque"
+executar brasa_espera --touch
+executar brasa_retomado --touch
 
 export XDG_DATA_HOME="$dados/relogio"
 executar relogio
@@ -109,3 +121,13 @@ export XDG_DATA_HOME="$dados/chuva"
 executar formato_antigo 2
 executar chuva
 executar chuva_retomada
+
+export XDG_DATA_HOME="$dados/mundo"
+executar mundo_continuo
+executar mundo_retomado
+executar formato_antigo 7
+executar mundo_migrado
+
+export XDG_DATA_HOME="$dados/mundo-toque"
+executar mundo_continuo --touch
+executar mundo_retomado --touch

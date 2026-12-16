@@ -30,11 +30,30 @@ func _ready() -> void:
 	_show_idle()
 
 
-func seguir(target: Node2D, junto_ao_jogador := false) -> void:
+func seguir(target: Node2D) -> void:
 	_target = target
-	if junto_ao_jogador:
-		reposicionar(target.global_position + Vector2(-35, 25))
-	_show_idle()
+	_ativar()
+
+
+func chegar_com(target: Node2D, deslocamento: Vector2) -> void:
+	var origem := global_transform
+	origem.origin = target.global_position
+	var colisao := KinematicCollision2D.new()
+	if test_move(origem, deslocamento, colisao):
+		deslocamento = colisao.get_travel()
+	reposicionar(origem.origin + deslocamento)
+	seguir(target)
+
+
+func esperar() -> void:
+	_target = null
+	reposicionar(global_position)
+	_ativar()
+
+
+func _ativar() -> void:
+	if _fire_time <= 0.0:
+		_show_idle()
 	show()
 	set_physics_process(true)
 
@@ -44,6 +63,7 @@ func reposicionar(ponto: Vector2) -> void:
 	velocity = Vector2.ZERO
 	_path_time = 0.0
 	_chasing = false
+	_walk_time = 0.0
 
 
 func iluminar(ponto: Vector2) -> void:
@@ -67,8 +87,6 @@ func descend_from_table(launch_point: Vector2, target: Node2D) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(_target):
-		return
 	if _fire_time > 0.0:
 		_fire_time = maxf(_fire_time - delta, 0.0)
 		if _fire_time > 0.0:
@@ -76,6 +94,8 @@ func _physics_process(delta: float) -> void:
 			_sprite.region_rect = Rect2(clampi(frame, 0, FIRE_FRAMES - 1) * CELL, _facing_row * CELL, CELL, CELL)
 			return
 		_show_idle()
+	if not is_instance_valid(_target):
+		return
 	var offset := _target.global_position - global_position
 	var distance := offset.length()
 	var follow_radius := STOP_DISTANCE if _chasing else FOLLOW_DISTANCE

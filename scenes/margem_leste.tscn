@@ -1,17 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/abertura.gd" id="opening"]
 [ext_resource type="Script" path="res://scripts/margem_leste.gd" id="banks"]
-[ext_resource type="Script" path="res://scripts/interface.gd" id="hud"]
-[ext_resource type="PackedScene" path="res://scenes/kiro.tscn" id="kiro"]
-[ext_resource type="PackedScene" path="res://scenes/brasa.tscn" id="brasa"]
-
-[sub_resource type="RectangleShape2D" id="Horizontal"]
-size = Vector2(1180, 40)
-
-[sub_resource type="RectangleShape2D" id="Vertical"]
-size = Vector2(44, 720)
-
 [sub_resource type="RectangleShape2D" id="RioNorte"]
 size = Vector2(138, 167)
 
@@ -32,8 +21,6 @@ vertices = PackedVector2Array(56, 55, 485, 55, 682, 55, 1124, 55, 56, 183, 485, 
 polygons = [PackedInt32Array(0, 1, 5, 4), PackedInt32Array(2, 3, 7, 6), PackedInt32Array(4, 5, 9, 8), PackedInt32Array(5, 6, 10, 9), PackedInt32Array(6, 7, 11, 10), PackedInt32Array(8, 9, 13, 12), PackedInt32Array(10, 11, 15, 14)]
 
 [node name="MargemLeste" type="Node2D"]
-script = ExtResource("opening")
-area = 3
 
 [node name="Cenario" type="Node2D" parent="."]
 script = ExtResource("banks")
@@ -56,22 +43,6 @@ navigation_polygon = SubResource("Walkable")
 [node name="Solidos" type="StaticBody2D" parent="."]
 collision_mask = 0
 
-[node name="Norte" type="CollisionShape2D" parent="Solidos"]
-position = Vector2(590, 18)
-shape = SubResource("Horizontal")
-
-[node name="Sul" type="CollisionShape2D" parent="Solidos"]
-position = Vector2(590, 700)
-shape = SubResource("Horizontal")
-
-[node name="Oeste" type="CollisionShape2D" parent="Solidos"]
-position = Vector2(20, 360)
-shape = SubResource("Vertical")
-
-[node name="Leste" type="CollisionShape2D" parent="Solidos"]
-position = Vector2(1160, 360)
-shape = SubResource("Vertical")
-
 [node name="RioNorte" type="CollisionShape2D" parent="Solidos"]
 position = Vector2(583, 83.5)
 shape = SubResource("RioNorte")
@@ -86,15 +57,6 @@ shape = SubResource("RioSul")
 
 [node name="ReturnSpawn" type="Marker2D" parent="."]
 position = Vector2(149, 521)
-
-[node name="Door" type="Area2D" parent="."]
-position = Vector2(90, 521)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-
-[node name="Range" type="CollisionShape2D" parent="Door"]
-shape = SubResource("Interaction")
 
 [node name="Inscription" type="Area2D" parent="."]
 position = Vector2(813, 280)
@@ -116,32 +78,3 @@ shape = SubResource("Interaction")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
-
-[node name="Brasa" parent="Actors" instance=ExtResource("brasa")]
-position = Vector2(112, 545)
-visible = false
-
-[node name="Protagonista" parent="Actors" instance=ExtResource("kiro")]
-position = Vector2(149, 521)
-
-[node name="Camera2D" type="Camera2D" parent="Actors/Protagonista"]
-position = Vector2(0, -42)
-zoom = Vector2(0.95, 0.95)
-limit_left = 0
-limit_top = 0
-limit_right = 1180
-limit_bottom = 720
-position_smoothing_enabled = true
-position_smoothing_speed = 7.0
-
-[node name="Interface" type="CanvasLayer" parent="."]
-
-[node name="HUD" type="Control" parent="Interface"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("hud")

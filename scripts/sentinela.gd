@@ -24,6 +24,7 @@ var state := State.PATROL
 var facing := Vector2.LEFT
 var last_seen := Vector2.ZERO
 var rain := 0.0
+var limites_da_guarda := Rect2()
 
 var _home := Vector2.ZERO
 var _patrol_goal := Vector2.ZERO
@@ -93,6 +94,18 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 
+func estado_para_salvar() -> Dictionary:
+	return {"vida": health, "posicao": global_position}
+
+
+func restaurar(dados: Dictionary) -> void:
+	if dados.is_empty():
+		return
+	health = dados["vida"]
+	global_position = dados["posicao"]
+	_start(State.RETURN)
+
+
 func target_point() -> Vector2:
 	return global_position + Vector2(0, -10)
 
@@ -118,6 +131,8 @@ func take_damage(amount: int) -> bool:
 
 
 func _sees_player() -> bool:
+	if limites_da_guarda.has_area() and not limites_da_guarda.has_point(player.global_position):
+		return false
 	var alvo := player.global_position + Vector2(0, -10)
 	var alcance := lerpf(SIGHT, SIGHT_IN_RAIN, rain)
 	return Visao.dentro_do_arco(target_point(), alvo, facing, alcance, SIGHT_ARC) \

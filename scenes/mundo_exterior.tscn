@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/abertura.gd" id="opening"]
+[ext_resource type="Script" path="res://scripts/mundo_exterior.gd" id="sectors"]
+[ext_resource type="PackedScene" path="res://scenes/kiro.tscn" id="kiro"]
+[ext_resource type="PackedScene" path="res://scenes/brasa.tscn" id="brasa"]
+[ext_resource type="Script" path="res://scripts/interface.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/chuva.gd" id="rain"]
+
+[node name="MundoExterior" type="Node2D"]
+script = ExtResource("opening")
+area = 1
+texture_filter = 1
+
+[node name="LuzDoMundo" type="CanvasModulate" parent="."]
+
+[node name="Setores" type="Node2D" parent="."]
+script = ExtResource("sectors")
+
+[node name="Chuva" type="Node2D" parent="."]
+script = ExtResource("rain")
+
+[node name="Som" type="AudioStreamPlayer" parent="Chuva"]
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Protagonista" parent="Actors" instance=ExtResource("kiro")]
+position = Vector2(768, 696)
+
+[node name="Camera2D" type="Camera2D" parent="Actors/Protagonista"]
+position = Vector2(0, -42)
+position_smoothing_enabled = true
+position_smoothing_speed = 7
+
+[node name="Brasa" parent="Actors" instance=ExtResource("brasa")]
+visible = false
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("hud")

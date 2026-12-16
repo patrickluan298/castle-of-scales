@@ -7,10 +7,6 @@ const FAIXA_VAU := Rect2(500, 450, 166, 133)
 const RIO := Rect2(514, 0, 138, 720)
 const NORTE := 216.0
 const SUL := 516.0
-const CAMINHO_OESTE := [Vector2(91, 521), Vector2(312, 521), Vector2(383, 460), Vector2(383, NORTE), Vector2(520, NORTE)]
-const CAMINHO_LESTE := [Vector2(642, NORTE), Vector2(837, NORTE), Vector2(1066, NORTE)]
-const CAMINHO_VAU := [Vector2(312, 521), Vector2(504, SUL)]
-const CAMINHO_VAU_LESTE := [Vector2(650, SUL), Vector2(842, SUL), Vector2(906, 412), Vector2(906, NORTE)]
 
 var estado := -1
 var portao_aberto := false
@@ -27,11 +23,11 @@ func atualizar_vau(novo: Relogio.Vau, jogador: Player, companheiro: Brasa) -> bo
 	var alagado := estado == Relogio.Vau.ALAGADO
 	var afastou_kiro := false
 	if alagado:
-		if FAIXA_VAU.has_point(jogador.global_position):
-			jogador.global_position = _ponto_na_margem(jogador.global_position)
+		if FAIXA_VAU.has_point(to_local(jogador.global_position)):
+			jogador.global_position = to_global(ponto_seco(to_local(jogador.global_position)))
 			afastou_kiro = true
-		if is_instance_valid(companheiro) and FAIXA_VAU.has_point(companheiro.global_position):
-			companheiro.reposicionar(_ponto_na_margem(companheiro.global_position))
+		if is_instance_valid(companheiro) and FAIXA_VAU.has_point(to_local(companheiro.global_position)):
+			companheiro.reposicionar(to_global(ponto_seco(to_local(companheiro.global_position))))
 	bloqueio.set_deferred("disabled", not alagado)
 	ligacao.enabled = not alagado
 	queue_redraw()
@@ -53,40 +49,14 @@ func aviso_do_vau() -> String:
 	return "Vau aberto · Ponte alta ao norte"
 
 
-func _ponto_na_margem(ponto: Vector2) -> Vector2:
+static func ponto_seco(ponto: Vector2) -> Vector2:
 	return Vector2(479.0 if ponto.x < RIO.get_center().x else 688.0, ponto.y)
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 1180, 720), Color("#4b694d"))
-	draw_rect(Rect2(0, 0, 1180, 39), Color("#314d3f"))
-	draw_rect(Rect2(0, 688, 1180, 32), Color("#314d3f"))
-	draw_rect(RIO.grow_individual(9, 0, 9, 0), Color("#3b584b"))
-	draw_rect(RIO, Color("#365e6a"))
-	var random := RandomNumberGenerator.new()
-	random.seed = 1830
-	for i in 460:
-		var p := Vector2(random.randi_range(30, 1150), random.randi_range(40, 680))
-		if RIO.has_point(p):
-			draw_rect(Rect2(p, Vector2(3, random.randi_range(7, 20))), Color("#507989"))
-		else:
-			draw_rect(Rect2(p, Vector2(5, 3)), Color("#5b7754") if i % 2 == 0 else Color("#3e5c45"))
-	_caminho(PackedVector2Array(CAMINHO_OESTE), 68.0)
-	_caminho(PackedVector2Array(CAMINHO_LESTE), 68.0)
-	_caminho(PackedVector2Array(CAMINHO_VAU), 52.0)
-	_caminho(PackedVector2Array(CAMINHO_VAU_LESTE), 52.0)
 	_desenhar_ponte()
 	_desenhar_vau()
 	_desenhar_marcos()
-
-
-func _caminho(pontos: PackedVector2Array, espessura: float) -> void:
-	draw_polyline(pontos, Color("#746e52"), espessura)
-	for ponto in pontos:
-		draw_circle(ponto, espessura / 2, Color("#746e52"))
-	draw_polyline(pontos, Color("#a09368"), espessura - 9)
-	for ponto in pontos:
-		draw_circle(ponto, (espessura - 9) / 2, Color("#a09368"))
 
 
 func _desenhar_ponte() -> void:

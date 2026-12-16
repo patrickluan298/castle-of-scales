@@ -2,9 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/brasa.gd" id="brasa"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/dragao-bebe/dragao-bebe-64.png" id="idle"]
-
-[sub_resource type="CircleShape2D" id="Body"]
-radius = 9.0
+[ext_resource type="Shape2D" path="res://scenes/colisao_no_chao.tres" id="colisao_no_chao"]
 
 [node name="Brasa" type="CharacterBody2D"]
 collision_layer = 0
@@ -13,8 +11,8 @@ motion_mode = 1
 script = ExtResource("brasa")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -4)
-shape = SubResource("Body")
+position = Vector2(0, -5)
+shape = ExtResource("colisao_no_chao")
 
 [node name="Visual" type="Sprite2D" parent="."]
 texture_filter = 1

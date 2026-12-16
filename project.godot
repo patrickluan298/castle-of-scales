@@ -199,6 +199,10 @@ fury={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":71)]
 }
+command_brasa={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":66)]
+}
 retry_save={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":84)]

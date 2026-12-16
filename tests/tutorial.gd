@@ -1,14 +1,18 @@
 extends SceneTree
 
 const CASA := "res://scenes/casa_de_kiro.tscn"
-const QUINTAL := "res://scenes/arredores_de_kiro.tscn"
-const TRILHA := "res://scenes/trilha_do_vale.tscn"
-const MARGEM := "res://scenes/margem_leste.tscn"
+const MUNDO := "res://scenes/mundo_exterior.tscn"
+const Mapa := preload("res://scripts/mapa_exterior.gd")
+const QUINTAL := Mapa.FORA
+const TRILHA := Mapa.VALE
+const MARGEM := Mapa.LESTE
 const Kiro := preload("res://scripts/protagonista.gd")
 const Sentinela := preload("res://scripts/sentinela.gd")
 const Relogio := preload("res://scripts/relogio_do_mundo.gd")
 const Inventario := preload("res://scripts/inventario.gd")
 const PainelBau := preload("res://scripts/painel_do_bau.gd")
+const XP_APOS_TREINO := 50 # Dois golpes e a recompensa única do tutorial.
+const XP_APOS_TRILHA := 110
 
 var _toque := "--touch" in OS.get_cmdline_user_args()
 var _progresso: Node
@@ -64,37 +68,49 @@ func _executar() -> void:
 		"som_passos":
 			await _testar_som_dos_passos()
 		"retomar":
-			_conferir(_progresso.Etapa.CONCLUIDA, 40, true, true)
+			_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TREINO, true, true)
 			_conferir_retomada(QUINTAL)
 			assert(current_scene.hud._complete)
-			assert("40 / 100 XP" in current_scene.hud._progress)
+			assert("50 / 100 XP" in current_scene.hud._progress)
 			assert(current_scene.hud._xp_reward == 0)
 			assert(_progresso.conceder_xp(_progresso.TREINO, 40) == 0)
+			await _mover(Vector2(385, 249))
+			await _mover(Vector2(385, 808))
+			await _mover(Vector2(768, 808))
 			await _mover(Vector2(768, 687))
 			_acao(KEY_E, 0)
 			await scene_changed
 			_conferir_retomada(CASA)
-			_conferir(_progresso.Etapa.CONCLUIDA, 40, true, true)
+			_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TREINO, true, true)
 		"nivel":
 			_conferir_retomada(CASA)
-			_conferir(_progresso.Etapa.CONCLUIDA, 40, true, true)
+			_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TREINO, true, true)
 			assert(_progresso.conceder_xp("teste.nivel", 65) == 65)
 			assert(_progresso.conceder_xp("teste.nivel", 65) == 0)
-			assert(_progresso.nivel() == 2 and _progresso.xp_no_nivel() == 5)
+			assert(_progresso.nivel() == 2 and _progresso.xp_no_nivel() == 15)
 		"backup":
 			_conferir_retomada(CASA)
-			_conferir(_progresso.Etapa.CONCLUIDA, 40, true, true)
+			_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TREINO, true, true)
 			assert(current_scene.hud._save_notice == "Salvamento anterior recuperado.")
 		"invalido":
 			_conferir(_progresso.Etapa.SAIR, 0, false, false)
 			assert(current_scene.scene_file_path == CASA)
 			assert(current_scene.hud._save_notice == "Salvamento inválido. Partida nova.")
+		"mundo_continuo":
+			await _testar_mundo_continuo()
+		"mundo_retomado":
+			_conferir_mundo_retomado()
+		"mundo_migrado":
+			_conferir_mundo_migrado()
 		"trilha":
 			await _entrar_na_trilha()
-			await _mover(Vector2(465, 627))
-			await _mover(Vector2(465, 706))
+			await _mover(Mapa.TRILHA_ORIGEM + Vector2(465, 627))
+			await _mover(Mapa.TRILHA_ORIGEM + Vector2(465, 706))
 			_acao(KEY_E, 0)
 			assert(_progresso.desvio_descoberto)
+			await _mover(Mapa.TRILHA_ORIGEM + Vector2(465, 627))
+			await _mover(Mapa.TRILHA_ORIGEM + Vector2(151, 627))
+			assert(_progresso.salvar(false))
 		"visao":
 			await _testar_busca()
 		"risco":
@@ -122,6 +138,10 @@ func _executar() -> void:
 			await _testar_margem_retomada()
 		"margem_apos_cheia":
 			await _testar_margem_apos_cheia()
+		"brasa_espera":
+			await _testar_brasa_espera()
+		"brasa_retomado":
+			await _testar_brasa_retomado()
 		_:
 			assert(false, "Fase de teste desconhecida: " + fase)
 	print("PASS ", fase)
@@ -133,11 +153,24 @@ func _simular_save_antigo(versao: int) -> void:
 	assert(arquivo.load(_progresso.ARQUIVO) == OK)
 	assert(arquivo.get_value("partida", "versao") == _progresso.VERSAO)
 	arquivo.set_value("partida", "versao", versao)
-	arquivo.set_value("partida", "tem_espada", _progresso.tem_espada())
-	if versao >= 4:
-		arquivo.set_value("partida", "infusoes", _progresso.infusoes)
-	for chave: String in ["inventario", "bau_casa", "bau_quintal"]:
-		arquivo.erase_section_key("partida", chave)
+	if versao < 8:
+		for chave: String in _progresso.CAMPOS_V8:
+			arquivo.erase_section_key("partida", chave)
+		if versao == 1 and _progresso.area == TRILHA:
+			arquivo.set_value("partida", "area", QUINTAL)
+			arquivo.set_value("partida", "ponto", 2)
+		if _progresso.brasa_area_espera != _progresso.BRASA_SEGUINDO:
+			var espera: Vector2 = _progresso.brasa_posicao_espera - Mapa.origem_antiga(_progresso.brasa_area_espera)
+			arquivo.set_value("partida", "brasa_posicao_espera", espera)
+	if versao < 7:
+		for chave: String in _progresso.CAMPOS_V7:
+			arquivo.erase_section_key("partida", chave)
+	if versao < 6:
+		arquivo.set_value("partida", "tem_espada", _progresso.tem_espada())
+		if versao >= 4:
+			arquivo.set_value("partida", "infusoes", _progresso.infusoes)
+		for chave: String in ["inventario", "bau_casa", "bau_quintal"]:
+			arquivo.erase_section_key("partida", chave)
 	if versao < 5:
 		arquivo.erase_section_key("partida", "bau_casa_aberto")
 		arquivo.erase_section_key("partida", "bau_quintal_aberto")
@@ -180,14 +213,17 @@ func _testar_portas() -> void:
 	await _quadros(2)
 	_conferir_retomada(QUINTAL)
 	jogador = current_scene.player
-	assert(jogador.global_position.is_equal_approx(Vector2(768, 696)))
+	assert(jogador.global_position.is_equal_approx(Vector2(768, 696)), str(jogador.global_position))
 	assert(jogador._facing_direction().dot(current_scene.door.global_position.direction_to(jogador.global_position)) > 0.99)
 	assert(current_scene.door.overlaps_body(jogador))
 	await _mover(Vector2(768, 808))
 	assert(not current_scene.door.overlaps_body(jogador))
 	_acao(KEY_E, 0)
 	await _quadros(2)
-	assert(current_scene.scene_file_path == QUINTAL)
+	assert(current_scene.scene_file_path == MUNDO and current_scene.area == QUINTAL)
+	await _mover(Vector2(768, 980))
+	assert(jogador.test_move(jogador.global_transform, Vector2.DOWN * 100.0))
+	assert(current_scene.mundo.aviso_em(jogador.global_position).contains("treino"))
 	await _mover(Vector2(768, 687))
 	assert(current_scene.door.overlaps_body(jogador))
 	assert(jogador.test_move(jogador.global_transform, Vector2.UP * 70.0))
@@ -289,7 +325,7 @@ func _testar_baus() -> void:
 	_testar_destino_cheio()
 	_confirmar_transferencia()
 	_conferir(_progresso.Etapa.TREINAR, 0, false, false)
-	assert(_progresso.concluir_treino() == 0)
+	assert(_progresso.registrar_golpe_no_boneco() == 0)
 	assert(_contar_no_bau(Inventario.ESPADA) == 1 and _contar_no_bau(Inventario.INFUSAO) == 1)
 	current_scene.chest.som_abertura.stop()
 	current_scene.chest.som_fechamento.stop()
@@ -537,7 +573,7 @@ func _testar_som_da_espada() -> void:
 func _treinar() -> void:
 	_conferir_retomada(QUINTAL)
 	_conferir(_progresso.Etapa.TREINAR, 0, true, true)
-	await _mover(Vector2(768, 808))
+	await _mover(Vector2(current_scene.player.global_position.x, 808))
 	await _mover(Vector2(385, 808))
 	await _mover(Vector2(385, 290))
 	await _mover(Vector2(767, 290))
@@ -570,9 +606,9 @@ func _treinar() -> void:
 	if not _toque:
 		assert(DirAccess.make_dir_absolute(_progresso.TEMPORARIO) == OK)
 	await _atacar()
-	_conferir(_progresso.Etapa.CONCLUIDA, 40, true, true)
-	assert(cena.hud._complete and cena.hud._xp_reward == 40)
-	assert("40 / 100 XP" in cena.hud._progress)
+	_conferir(_progresso.Etapa.CONCLUIDA, 45, true, true)
+	assert(cena.hud._complete and cena.hud._xp_reward == 45)
+	assert("45 / 100 XP" in cena.hud._progress)
 	if not _toque:
 		assert(_progresso.salvamento_pendente and cena.hud._save_pending)
 		var arquivo := ConfigFile.new()
@@ -583,7 +619,8 @@ func _treinar() -> void:
 		_acao(KEY_T, 0)
 	assert(not _progresso.salvamento_pendente and not cena.hud._save_pending)
 	await _atacar()
-	_conferir(_progresso.Etapa.CONCLUIDA, 40, true, true)
+	_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TREINO, true, true)
+	assert(cena.hud._xp_reward == 5 and not _progresso.salvamento_pendente)
 
 
 func _conferir(etapa: int, xp: int, tem_espada: bool, equipada: bool) -> void:
@@ -593,16 +630,19 @@ func _conferir(etapa: int, xp: int, tem_espada: bool, equipada: bool) -> void:
 	assert(current_scene.hud._has_sword == tem_espada and current_scene.hud._equipped == equipada)
 
 
-func _conferir_retomada(caminho: String) -> void:
-	assert(current_scene.scene_file_path == caminho)
-	assert(current_scene.player.global_position.is_equal_approx(current_scene.return_spawn.global_position))
-	if current_scene.chest:
+func _conferir_retomada(destino: Variant) -> void:
+	if destino is String:
+		assert(current_scene.scene_file_path == CASA)
+		assert(current_scene.player.global_position.is_equal_approx(current_scene.return_spawn.global_position))
+	else:
+		assert(current_scene.scene_file_path == MUNDO and current_scene.area == destino)
+		assert(current_scene.player.global_position.is_equal_approx(_progresso.posicao_exterior))
+	if current_scene.chest and (destino is String or destino == QUINTAL):
 		assert(current_scene.chest.opened == _progresso.bau_aberto(current_scene.area))
-
 
 func _entrar_na_trilha() -> void:
 	_conferir_retomada(CASA)
-	_conferir(_progresso.Etapa.CONCLUIDA, 40, true, true)
+	_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TREINO, true, true)
 	assert(current_scene.player.health == 100)
 	await _ir_para_trilha()
 
@@ -612,11 +652,139 @@ func _ir_para_trilha() -> void:
 	_acao(KEY_E, 0)
 	await scene_changed
 	await _quadros(2)
-	await _mover(Vector2(769, 960))
+	await _caminhar_do_quintal_a_trilha()
+	_conferir_retomada(TRILHA)
+
+
+func _caminhar_do_quintal_a_trilha() -> void:
+	var exterior := current_scene
+	var kiro: Kiro = exterior.player
+	var camera: Camera2D = exterior.camera
+	var hud := exterior.get_node("Interface")
+	await _mover(Vector2(768, 2163))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(151, 627))
+	assert(current_scene == exterior and exterior.player == kiro and exterior.camera == camera)
+	assert(exterior.get_node("Interface") == hud and hud is CanvasLayer)
+	assert(exterior.area == TRILHA)
+
+
+func _voltar_da_trilha_ao_quintal() -> void:
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(151, 627))
+	await _mover(Vector2(768, 2163))
+	await _mover(Vector2(768, 687))
+	assert(current_scene.area == QUINTAL)
+
+
+func _testar_mundo_continuo() -> void:
+	await _mover(Vector2(500, 455))
 	_acao(KEY_E, 0)
 	await scene_changed
 	await _quadros(2)
+	var cena := current_scene
+	var kiro: Kiro = cena.player
+	var brasa = cena.brasa
+	var setor_quintal: Node = cena.mundo.obter(Mapa.QUINTAL, "Door")
+	var conteudo: Array[Dictionary] = _progresso.itens_do_bau(QUINTAL)
+	var cercas: StaticBody2D = cena.mundo.obter(Mapa.QUINTAL, "Solidos")
+	var cerca_sul := cercas.get_node("CercaSulOeste")
+	for corpo: CharacterBody2D in [kiro, brasa]:
+		var contato := KinematicCollision2D.new()
+		assert(corpo.test_move(Transform2D(0.0, Vector2(619, 900)), Vector2.DOWN * 160.0, contato))
+		assert(contato.get_collider() == cercas)
+		assert(cercas.shape_owner_get_owner(cercas.shape_find_owner(contato.get_collider_shape_index())) == cerca_sul)
+	var pico := [0.0]
+	var medir := func() -> void: pico[0] = maxf(pico[0], Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS))
+	physics_frame.connect(medir)
+	await _mover(Mapa.CRUZ)
+	var grama: TileMapLayer = cena.mundo.get_node("TerrenoGlobal/Grama")
+	var acima_da_divisa := Vector2i(23, 31)
+	var abaixo_da_divisa := Vector2i(23, 32)
+	assert(grama.get_cell_source_id(acima_da_divisa) == grama.get_cell_source_id(abaixo_da_divisa))
+	assert(grama.get_cell_atlas_coords(acima_da_divisa).y == 0 and grama.get_cell_atlas_coords(abaixo_da_divisa).y == 0)
+	var variacao := grama.get_cell_atlas_coords(abaixo_da_divisa)
+	assert(cena.get_node("LuzDoMundo") is CanvasModulate)
+	assert(Mapa.PINHAL in cena.mundo.ids_carregados())
+	await _mover(Vector2(-422, 1290))
+	assert(kiro.test_move(kiro.global_transform, Vector2.LEFT * 125))
+	await _mover(Vector2(2235, 1290))
+	assert(cena.area == QUINTAL and Mapa.MARGEM in cena.mundo.ids_carregados())
+	assert(kiro.test_move(kiro.global_transform, Vector2.RIGHT * 160))
+	for corpo: CharacterBody2D in [kiro, brasa]:
+		assert(corpo.test_move(Transform2D(0.0, Vector2(2240, 1430)), Vector2.RIGHT * 140.0))
+		assert(corpo.test_move(Transform2D(0.0, Vector2(2500, 1600)), Vector2.UP * 140.0))
+	await _mover(Mapa.CRUZ)
+	await _mover(Vector2(768, 2163))
+	await _mover(Vector2(1450, 2163))
+	var entrada := kiro.global_position.x
+	assert(Mapa.TRILHA in cena.mundo.ids_carregados())
+	kiro.look_at_point(kiro.global_position + Vector2.RIGHT)
+	_acao(KEY_SPACE, 3)
+	await _quadros(17)
+	assert(entrada < Mapa.TRILHA_ORIGEM.x and cena.area == TRILHA)
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(564, 627))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(564, 690))
+	_acao(KEY_E, 0)
+	assert(brasa == cena.brasa and _progresso.brasa_recrutado)
+	# As duas travessias ficam fora das antigas aberturas dos caminhos.
+	await _mover(Vector2(1740, 2226))
+	await _mover(Vector2(1740, 1995))
+	await _mover(Vector2(1428, 1995))
+	assert(Mapa.setor_em(kiro.global_position) == Mapa.PINHAL)
+	assert(await _esperar(func(): return Mapa.setor_em(brasa.global_position) == Mapa.PINHAL, 240))
+	await _mover(Vector2(1100, 1995))
+	await _mover(Vector2(1100, 1420))
+	assert(Mapa.setor_em(kiro.global_position) == Mapa.CRUZAMENTO)
+	assert(await _esperar(func(): return Mapa.setor_em(brasa.global_position) == Mapa.CRUZAMENTO, 240))
+	await _mover(Vector2(1100, 1995))
+	await _mover(Vector2(1740, 1995))
+	await _mover(Vector2(1740, 2163))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(564, 627))
+	_comando_do_brasa()
+	var espera: Vector2 = brasa.global_position
+	assert(_progresso.brasa_area_espera == TRILHA)
+	assert(cena.enemy.take_damage(25))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(564, 627))
+	await _mover(Vector2(768, 2163))
+	await _mover(Mapa.CRUZ)
+	await _mover(Vector2(-408, 1290))
+	assert(Mapa.TRILHA not in cena.mundo.ids_carregados())
+	assert(brasa.global_position.is_equal_approx(espera))
+	await _mover(Mapa.CRUZ)
+	await _mover(Vector2(768, 687))
+	assert(not is_instance_valid(setor_quintal) and cena.door != null)
+	assert(cena.mundo.get_node("TerrenoGlobal/Grama") == grama)
+	assert(grama.get_cell_atlas_coords(abaixo_da_divisa) == variacao)
+	assert(_progresso.itens_do_bau(QUINTAL) == conteudo)
+	await _caminhar_do_quintal_a_trilha()
+	assert(cena.enemy.health == 85 and not _progresso.trilha_concluida())
+	assert(cena == current_scene and cena.player == kiro and cena.brasa == brasa)
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(420, 627))
+	await _quadros(2)
+	assert(_progresso.posicao_exterior.is_equal_approx(kiro.global_position))
+	physics_frame.disconnect(medir)
+	print("Pico de física durante a exploração: %.2f ms" % (pico[0] * 1000.0))
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+
+
+func _conferir_mundo_retomado() -> void:
 	_conferir_retomada(TRILHA)
+	var cena := current_scene
+	var arquivo := ConfigFile.new()
+	assert(arquivo.load(_progresso.ARQUIVO) == OK)
+	assert(cena.player.global_position.is_equal_approx(arquivo.get_value("partida", "posicao_exterior")))
+	assert(cena.player.global_position.distance_to(Mapa.TRILHA_ORIGEM + Vector2(420, 627)) < 9.0)
+	assert(cena.enemy.health == 85 and _progresso.xp_total == XP_APOS_TREINO)
+	assert(cena.brasa.global_position.is_equal_approx(_progresso.brasa_posicao_espera))
+	assert(_progresso.espada_equipada() and _progresso.brasa_area_espera == TRILHA)
+
+
+func _conferir_mundo_migrado() -> void:
+	_conferir_retomada(TRILHA)
+	assert(current_scene.player.global_position.is_equal_approx(Mapa.posicao_antiga(TRILHA, 1)))
+	assert(current_scene.brasa.global_position.is_equal_approx(_progresso.brasa_posicao_espera))
+	assert(Mapa.setor_em(current_scene.brasa.global_position) == Mapa.TRILHA)
+	assert(current_scene.enemy.health == Sentinela.MAX_HEALTH)
+	assert(_progresso.espada_equipada() and _progresso.xp_total == XP_APOS_TREINO)
 
 
 func _testar_risco() -> void:
@@ -639,13 +807,13 @@ func _testar_risco() -> void:
 	await _quadros(15)
 	assert(jogador.global_position.x > origem.x + 80.0 and jogador.stamina == 72.0)
 
-	await _mover(Vector2(478, 627))
-	await _mover(Vector2(478, 418))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(478, 627))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(478, 418))
 	assert(await _esperar(func(): return inimigo.global_position.distance_to(jogador.global_position) < 375.0))
 	assert(not inimigo.visible and inimigo.state == Sentinela.State.PATROL)
-	await _mover(Vector2(478, 620))
-	await _mover(Vector2(746, 620))
-	await _mover(Vector2(746, 497))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(478, 620))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(746, 620))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(746, 497))
 	assert(await _esperar(func(): return inimigo.state == Sentinela.State.WINDUP))
 	assert(inimigo.visible)
 	assert(await _esperar(func(): return inimigo._time <= 0.10, 45))
@@ -661,7 +829,7 @@ func _testar_risco() -> void:
 	assert(arquivo.get_value("partida", "vida") == 76)
 	assert(await _esperar(func(): return current_scene.scene_file_path == CASA, 1200))
 	_conferir_retomada(CASA)
-	_conferir(_progresso.Etapa.CONCLUIDA, 40, true, true)
+	_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TREINO, true, true)
 	assert(current_scene.player.health == 100 and _progresso.desvio_descoberto)
 
 
@@ -669,31 +837,37 @@ func _testar_busca() -> void:
 	_conferir_retomada(TRILHA)
 	var jogador = current_scene.player
 	var inimigo: Sentinela = current_scene.enemy
-	jogador.global_position = Vector2(680, 417)
+	jogador.global_position = Mapa.TRILHA_ORIGEM + Vector2(680, 417)
 	assert(await _esperar(func(): return inimigo.state == Sentinela.State.CHASE))
 	var ultima_posicao := inimigo.last_seen
-	jogador.global_position = Vector2(476, 417)
+	jogador.global_position = Mapa.TRILHA_ORIGEM + Vector2(476, 417)
 	assert(await _esperar(func(): return inimigo.state == Sentinela.State.SEARCH, 30))
 	assert(inimigo.last_seen == ultima_posicao and not inimigo.visible)
 	assert(await _esperar(func(): return inimigo.state == Sentinela.State.RETURN, 170))
 	assert(await _esperar(func(): return inimigo.state == Sentinela.State.PATROL, 420))
+	jogador.global_position = Mapa.TRILHA_ORIGEM + Vector2(151, 627)
+	await _quadros(2)
+	assert(_progresso.salvar(false))
 
 
 func _vencer_trilha() -> void:
 	await _entrar_na_trilha()
 	var jogador = current_scene.player
 	var inimigo: Sentinela = current_scene.enemy
-	await _mover(Vector2(784, 627))
-	await _mover(Vector2(784, 460))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(784, 627))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(784, 460))
+	_progresso.relogio.segundos = Relogio.HORA_INICIAL
 	var usou_furia := false
-	for tentativa in range(7):
+	for tentativa in range(10):
 		if inimigo.state == Sentinela.State.DEFEATED:
 			break
 		assert(await _esperar(func(): return not jogador.is_in_reaction(), 65))
-		var aproximacao: Vector2 = jogador.global_position.direction_to(inimigo.global_position)
-		if jogador.global_position.distance_to(inimigo.global_position) > 61.0:
+		for ajuste in 12:
+			if jogador.global_position.distance_to(inimigo.global_position) <= 57.0:
+				break
+			var aproximacao: Vector2 = jogador.global_position.direction_to(inimigo.global_position)
 			var eixo := Vector2.RIGHT if absf(aproximacao.x) >= absf(aproximacao.y) else Vector2.DOWN
-			await _mover(jogador.global_position + eixo * signf(aproximacao.dot(eixo)) * 28.0)
+			await _mover(jogador.global_position + eixo * signf(aproximacao.dot(eixo)) * 22.0)
 		jogador.look_at_point(inimigo.global_position)
 		if jogador.fury == jogador.MAX_FURY:
 			_acao(KEY_G, 4)
@@ -702,7 +876,7 @@ func _vencer_trilha() -> void:
 			usou_furia = true
 		else:
 			await _atacar()
-	_conferir(_progresso.Etapa.CONCLUIDA, 100, true, true)
+	_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TRILHA, true, true)
 	assert(inimigo.state == Sentinela.State.DEFEATED and usou_furia)
 	assert(_progresso.nivel() == 2 and _progresso.trilha_concluida())
 	assert(jogador.dodge_cost() == 18 and current_scene.hud._xp_reward == 60)
@@ -712,7 +886,7 @@ func _vencer_trilha() -> void:
 
 func _conferir_trilha_salva() -> void:
 	_conferir_retomada(TRILHA)
-	_conferir(_progresso.Etapa.CONCLUIDA, 100, true, true)
+	_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TRILHA, true, true)
 	assert(current_scene.hud._complete and "Nível 2" in current_scene.hud._progress)
 	assert(current_scene.hud._xp_reward == 0 and _progresso.desvio_descoberto)
 	assert(not is_instance_valid(current_scene.enemy))
@@ -721,12 +895,17 @@ func _conferir_trilha_salva() -> void:
 	await _quadros(35)
 	var vida: int = current_scene.player.health
 	assert(vida < 100)
-	await _mover(Vector2(1133, 627))
-	await _mover(Vector2(1133, 367))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(810, 620))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(151, 620))
+	await _voltar_da_trilha_ao_quintal()
+	assert(current_scene._exit_in_range() == _progresso.Area.CASA, "Porta a partir de %s, setores %s, câmera %s, porta %s" % [
+		current_scene.player.global_position, current_scene.mundo.ids_carregados(),
+		current_scene.camera.get_screen_center_position(), current_scene.door
+	])
 	_acao(KEY_E, 0)
-	await scene_changed
+	assert(await _esperar(func(): return current_scene != null and current_scene.scene_file_path == CASA))
 	_conferir_retomada(CASA)
-	_conferir(_progresso.Etapa.CONCLUIDA, 100, true, true)
+	_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TRILHA, true, true)
 	assert(current_scene.player.health == vida)
 
 
@@ -784,18 +963,18 @@ func _testar_relogio() -> void:
 func _testar_chuva() -> void:
 	_conferir_retomada(TRILHA)
 	var relogio = _progresso.relogio
-	assert(relogio.segundos - Relogio.HORA_INICIAL < 60)
+	assert(relogio.segundos >= Relogio.HORA_INICIAL)
 	var cena := current_scene
 	var jogador = cena.player
 	var inimigo: Sentinela = cena.enemy
-	inimigo.global_position = Vector2(975, 419)
-	jogador.global_position = Vector2(656, 419)
+	inimigo.global_position = Mapa.TRILHA_ORIGEM + Vector2(975, 419)
+	jogador.global_position = Mapa.TRILHA_ORIGEM + Vector2(656, 419)
 	var meio_da_transicao := Relogio.INICIO_CHUVA + Relogio.TRANSICAO_CHUVA / 2.0
 
 	relogio.segundos = Relogio.INICIO_CHUVA - 600
 	await _quadros(2)
 	assert(inimigo.visible and not cena.chuva.visible and not cena.hud._raining)
-	var luz_seca: Color = cena._paisagem.modulate
+	var luz_seca: Color = cena.luz_do_mundo.color
 
 	relogio.segundos = roundi(meio_da_transicao)
 	await _quadros(2)
@@ -805,7 +984,7 @@ func _testar_chuva() -> void:
 	await _quadros(2)
 	assert(not inimigo.visible and cena.chuva.visible and cena.hud._raining)
 	assert(cena.chuva.get_node("Som").volume_db > som_intermedio)
-	assert(cena._paisagem.modulate.get_luminance() < luz_seca.get_luminance())
+	assert(cena.luz_do_mundo.color.get_luminance() < luz_seca.get_luminance())
 	assert(cena.chuva.get_index() < cena.get_node("Actors").get_index())
 	assert(cena.get_node("Interface").layer > 0)
 
@@ -829,12 +1008,10 @@ func _testar_chuva() -> void:
 	assert(jogador.health == 100 and jogador.fury == 40.0)
 
 	# Atravessa as áreas de abrigo durante o mesmo evento de chuva.
-	jogador.global_position = cena.door.global_position
-	await _quadros(6)
-	_acao(KEY_E, 0)
-	await scene_changed
-	assert(current_scene.scene_file_path == QUINTAL and current_scene.chuva == null)
-	await _mover(Vector2(768, 687))
+	jogador.global_position = Mapa.TRILHA_ORIGEM + Vector2(151, 627)
+	await _voltar_da_trilha_ao_quintal()
+	assert(current_scene == cena and not cena.chuva.visible)
+
 	_acao(KEY_E, 0)
 	await scene_changed
 	assert(current_scene.scene_file_path == CASA and current_scene.chuva == null)
@@ -852,8 +1029,8 @@ func _ler_hora_salva() -> int:
 	return arquivo.get_value("partida", "segundos_do_dia")
 
 
-func _conferir_hora_reaberta(caminho: String) -> void:
-	assert(current_scene.scene_file_path == caminho)
+func _conferir_hora_reaberta(destino: int) -> void:
+	assert(current_scene.scene_file_path == MUNDO and current_scene.area == destino)
 	var relogio = _progresso.relogio
 	var salvo := _ler_hora_salva()
 	assert(relogio.segundos >= salvo and relogio.segundos - salvo <= 12)
@@ -862,7 +1039,7 @@ func _conferir_hora_reaberta(caminho: String) -> void:
 
 func _testar_infusoes() -> void:
 	_conferir_retomada(CASA)
-	_conferir(_progresso.Etapa.CONCLUIDA, 100, true, true)
+	_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TRILHA, true, true)
 	assert(_progresso.infusoes == 0 and current_scene.infusion_kit.visible)
 	var vida_antes := 48 if _toque else 88
 	current_scene.player.health = vida_antes
@@ -887,7 +1064,7 @@ func _testar_infusoes() -> void:
 
 func _conferir_infusoes_retomadas() -> void:
 	_conferir_retomada(CASA)
-	_conferir(_progresso.Etapa.CONCLUIDA, 100, true, true)
+	_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TRILHA, true, true)
 	var esperada := 83 if _toque else 100
 	assert(_progresso.estojo_recolhido and not current_scene.infusion_kit.visible)
 	assert(_progresso.infusoes == 1 and current_scene.hud._infusions == 1)
@@ -904,57 +1081,63 @@ func _verificar_inventario_no_arquivo(esperada: int) -> void:
 
 func _testar_margem() -> void:
 	await _ir_para_trilha()
+	var cena := current_scene
 	var relogio = _progresso.relogio
-	await _mover(Vector2(563, 627))
-	await _mover(Vector2(563, 690))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(564, 627))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(564, 690))
 	_acao(KEY_E, 0)
 	assert(_progresso.brasa_recrutado)
-	await _mover(Vector2(1162, 690))
-	await _mover(Vector2(1162, 579))
-	var jogador = current_scene.player
-	var brasa = current_scene.brasa
-	assert(await _esperar(func(): return brasa.global_position.distance_to(jogador.global_position) < 68.0, 180))
+	var brasa = cena.brasa
+	var jogador = cena.player
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(490, 627))
+	await _mover(Mapa.TRILHA_ORIGEM + Vector2(490, 200))
+	await _mover(Vector2(2176, 1736))
+	await _mover(Vector2(2176, 1290))
+	# A derrota da Sentinela libera a grama fora da porteira, nas duas divisas.
+	for corpo: CharacterBody2D in [jogador, brasa]:
+		assert(not corpo.test_move(Transform2D(0.0, Vector2(2500, 1600)), Vector2.UP * 140.0))
+	await _mover(Vector2(2176, 1430))
+	await _mover(Vector2(2400, 1430))
+	assert(cena.area == MARGEM)
+	assert(await _esperar(func(): return brasa.global_position.x > Mapa.MARGEM_ORIGEM.x, 240))
+	await _mover(Vector2(2176, 1430))
+	await _mover(Vector2(2176, 1290))
+	await _mover(Vector2(2290, 1290))
+
 	# Em 11:20 locais o rio já avisa sobre a cheia, enquanto o Vale marca 10:20.
 	relogio.segundos = 10 * 3600 + 20 * 60
 	await _quadros(2)
 	var hora_global: int = relogio.segundos
-	_acao(KEY_E, 0)
-	await scene_changed
-	_conferir_retomada(MARGEM)
-	assert(relogio.segundos == hora_global and current_scene.hud._time_offset == "+1 h")
-	assert(current_scene.hud._world_clock.begins_with("11:20"))
-	assert(current_scene.margem.estado == Relogio.Vau.SUBINDO and current_scene.margem.bloqueio.disabled)
-	assert(current_scene.brasa.visible)
-	assert(current_scene.brasa.global_position.distance_to(current_scene.player.global_position) < 65.0)
-	await _mover(Vector2(103, 521))
-	_acao(KEY_E, 0)
-	await scene_changed
-	assert(current_scene.scene_file_path == TRILHA)
-	assert(current_scene.player.global_position.is_equal_approx(current_scene.get_node("EastSpawn").global_position))
-	assert(current_scene.brasa.global_position.distance_to(current_scene.player.global_position) < 65.0)
-	await _mover(Vector2(1162, 579))
-	_acao(KEY_E, 0)
-	await scene_changed
-	_conferir_retomada(MARGEM)
+	await _mover(Vector2(2340, 1290))
+	assert(current_scene == cena and cena.brasa == brasa and cena.player == jogador)
+	assert(cena.area == MARGEM and relogio.segundos - hora_global < 75 and cena.hud._time_offset == "+1 h")
+	assert(cena.hud._world_clock.begins_with("11:20"))
+	assert(cena.margem.estado == Relogio.Vau.SUBINDO and cena.margem.bloqueio.disabled)
+	assert(await _esperar(func(): return brasa.global_position.distance_to(jogador.global_position) < 68.0, 300))
+	await _mover(Vector2(2228, 1290))
+	assert(cena.area == QUINTAL and cena.hud._time_offset != "+1 h")
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(150, 521))
+	assert(cena.area == MARGEM)
 
-	# Kiro é retirado da passagem sem ficar preso se estiver no vau na subida da água.
-	await _mover(Vector2(565, 521))
+	# Ambos são afastados se a água subir durante a travessia.
+	relogio.segundos = 10 * 3600 + 24 * 60
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(565, 521))
+	brasa.reposicionar(Mapa.MARGEM_ORIGEM + Vector2(600, 522))
 	relogio.segundos = 10 * 3600 + 30 * 60
 	await _quadros(3)
-	assert(current_scene.player.global_position.x <= 500)
-	assert(current_scene.margem.estado == Relogio.Vau.ALAGADO and not current_scene.margem.bloqueio.disabled)
-	assert(not current_scene.margem.ligacao.enabled)
+	assert(jogador.global_position.x - Mapa.MARGEM_ORIGEM.x <= 500)
+	assert(brasa.global_position.x - Mapa.MARGEM_ORIGEM.x >= 670)
+	assert(cena.margem.estado == Relogio.Vau.ALAGADO and not cena.margem.bloqueio.disabled)
+	assert(not cena.margem.ligacao.enabled)
 	await _atravessar_ponte_alta()
-	await _mover(Vector2(813, 270))
-	jogador = current_scene.player
-	brasa = current_scene.brasa
-	assert(await _esperar(func(): return brasa.global_position.x > 682 and brasa.global_position.distance_to(jogador.global_position) < 100.0, 420))
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(813, 270))
+	assert(await _esperar(func(): return brasa.global_position.distance_to(jogador.global_position) < 100.0, 420))
 	_acao(KEY_E, 0)
-	assert(_progresso.inscricao_iluminada and current_scene.margem.inscricao_acesa)
-	await _mover(Vector2(813, 223))
-	await _mover(Vector2(1065, 223))
+	assert(_progresso.inscricao_iluminada and cena.margem.inscricao_acesa)
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(813, 223))
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(1065, 223))
 	_acao(KEY_E, 0)
-	assert(_progresso.portao_margem_aberto and current_scene.margem.portao_aberto)
+	assert(_progresso.portao_margem_aberto and cena.margem.portao_aberto)
 	_conferir_estado_margem()
 
 
@@ -962,47 +1145,158 @@ func _testar_margem_retomada() -> void:
 	_conferir_retomada(MARGEM)
 	_conferir_estado_margem()
 	assert(current_scene.margem.estado == Relogio.Vau.ALAGADO and not current_scene.margem.bloqueio.disabled)
-	await _mover(Vector2(465, 521))
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(383, 220))
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(383, 521))
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(465, 521))
 	_evento_tecla(KEY_D, true)
 	await _quadros(55)
 	_evento_tecla(KEY_D, false)
-	assert(current_scene.player.global_position.x < 503)
+	assert(current_scene.player.global_position.x - Mapa.MARGEM_ORIGEM.x < 503)
 	var brasa = current_scene.brasa
 	var jogador = current_scene.player
-	var inicio_do_rio: float = current_scene.margem.RIO.position.x
-	brasa.reposicionar(Vector2(700, 516))
+	var inicio_do_rio: float = Mapa.MARGEM_ORIGEM.x + current_scene.margem.RIO.position.x
+	brasa.reposicionar(Mapa.MARGEM_ORIGEM + Vector2(700, 516))
 	assert(await _esperar(func(): return brasa.global_position.x < inicio_do_rio and brasa.global_position.distance_to(jogador.global_position) < 70, 540))
 
-	_progresso.relogio.segundos = 13 * 3600
-	await _quadros(3)
-	assert(current_scene.hud._world_clock.begins_with("14:00"))
-	assert(current_scene.margem.estado == Relogio.Vau.BAIXO and current_scene.margem.bloqueio.disabled)
-	assert(current_scene.margem.ligacao.enabled)
-	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	# Um ponto gravado no vau é corrigido ao retomar em horário de cheia.
+	_progresso.posicao_exterior = Mapa.MARGEM_ORIGEM + Vector2(551, 521)
+	assert(_progresso.salvar(false))
 
 
 func _testar_margem_apos_cheia() -> void:
 	_conferir_retomada(MARGEM)
 	_conferir_estado_margem()
-	assert(current_scene.margem.estado == Relogio.Vau.BAIXO and current_scene.margem.bloqueio.disabled)
-	await _mover(Vector2(842, 521))
-	assert(current_scene.player.global_position.x > 800)
-	await _mover(Vector2(842, 219))
-	await _mover(Vector2(1065, 219))
+	var cena := current_scene
+	assert(cena.player.global_position.is_equal_approx(Mapa.MARGEM_ORIGEM + Vector2(479, 521)))
+	_progresso.relogio.segundos = 13 * 3600
+	await _quadros(3)
+	assert(cena.hud._world_clock.begins_with("14:00"))
+	assert(cena.margem.estado == Relogio.Vau.BAIXO and cena.margem.bloqueio.disabled and cena.margem.ligacao.enabled)
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(842, 521))
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(842, 219))
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(1065, 219))
+	await _mover(Vector2(3369, 646))
+	await _mover(Vector2(2016, 646))
+	await _mover(Vector2(2016, 1290))
+	await _mover(Vector2(768, 1290))
+	await _mover(Vector2(768, 687))
+	assert(current_scene == cena)
 	_acao(KEY_E, 0)
 	await scene_changed
 	_conferir_retomada(CASA)
 	assert(_progresso.portao_margem_aberto and _progresso.infusoes == 1)
+	assert(current_scene.brasa.visible and current_scene.brasa._target == current_scene.player)
+
+
+func _testar_brasa_espera() -> void:
+	_conferir_retomada(CASA)
+	assert(_progresso.brasa_recrutado and _progresso.brasa_area_espera == _progresso.BRASA_SEGUINDO)
+	assert(current_scene.brasa.visible and current_scene.hud._brasa_command_enabled)
+	assert(current_scene.brasa.global_position.distance_to(current_scene.player.global_position) < 65.0)
+	await _conferir_caminho_do_brasa(Vector2(432, 252), Vector2(644, 251))
+	_comando_do_brasa()
+	var posicao: Vector2 = current_scene.brasa.global_position
+	assert(_progresso.brasa_area_espera == _progresso.Area.CASA)
+	assert(current_scene.hud._brasa_command == "Brasa · Seguir")
+	await _mover(Vector2(644, 410))
+	await _mover(Vector2(500, 410))
+	await _mover(Vector2(500, 454))
+	assert(current_scene.brasa.global_position.is_equal_approx(posicao))
+	_acao(KEY_E, 0)
+	await scene_changed
+	await _quadros(2)
+	_conferir_retomada(QUINTAL)
+	assert(not current_scene.brasa.visible and not current_scene.hud._brasa_command_enabled)
+	assert(_progresso.brasa_posicao_espera.is_equal_approx(posicao))
+
+
+func _testar_brasa_retomado() -> void:
+	_conferir_retomada(QUINTAL)
+	assert(not current_scene.brasa.visible and not current_scene.hud._brasa_command_enabled)
+	assert(_progresso.brasa_area_espera == _progresso.Area.CASA)
+	var posicao: Vector2 = _progresso.brasa_posicao_espera
+	_comando_do_brasa()
+	assert(_progresso.brasa_area_espera == _progresso.Area.CASA)
+	await _mover(Vector2(768, 687))
+	assert(current_scene._exit_in_range() == _progresso.Area.CASA)
+	_acao(KEY_E, 0)
+	await scene_changed
+	await _quadros(2)
+	_conferir_retomada(CASA)
+	var brasa = current_scene.brasa
+	assert(brasa.visible and brasa.global_position.is_equal_approx(posicao))
+	_comando_do_brasa()
+	assert(brasa._target == current_scene.player and _progresso.brasa_area_espera == _progresso.BRASA_SEGUINDO)
+	assert(current_scene.hud._brasa_command == "Brasa · Esperar")
+	await _mover(Vector2(500, 455))
+	assert(current_scene._exit_in_range() == _progresso.Area.QUINTAL)
+	_acao(KEY_E, 0)
+	await scene_changed
+	await _quadros(2)
+	_conferir_retomada(QUINTAL)
+	assert(current_scene.brasa.visible)
+	assert(current_scene.brasa.global_position.distance_to(current_scene.player.global_position) < 65.0)
+	await _conferir_caminho_do_brasa(Vector2(400, 515), Vector2(500, 733))
+	await _conferir_colisao_da_lenha()
+	_conferir_obstaculo_do_brasa(current_scene.mundo.obter(Mapa.QUINTAL, "Solidos/RochaSouth"), Vector2(419, 740), Vector2(550, 740))
+	await _conferir_caminho_do_brasa(Vector2(419, 740), Vector2(550, 740))
+	_conferir_obstaculo_do_brasa(current_scene.mundo.obter(Mapa.QUINTAL, "Solidos/BarrilEsquerdo"), Vector2(1238, 620), Vector2(1238, 655))
+	_conferir_obstaculo_do_brasa(current_scene.mundo.obter(Mapa.QUINTAL, "Solidos/BarrilDireito"), Vector2(1291, 780), Vector2(1291, 756))
+	await _conferir_caminho_do_brasa(Vector2(1227, 623), Vector2(1280, 772))
+
+
+func _comando_do_brasa() -> void:
+	_acao(KEY_B, 0, current_scene.hud._brasa_button().get_center())
+
+
+func _conferir_colisao_da_lenha() -> void:
+	var solidos := current_scene.mundo.obter(Mapa.QUINTAL, "Solidos") as StaticBody2D
+	var lenha := solidos.get_node("Lenha")
+	var origem := Vector2(300, 451)
+	var ate_a_borda := Vector2(0, 37)
+	for personagem: CharacterBody2D in [current_scene.player, current_scene.brasa]:
+		var batida := KinematicCollision2D.new()
+		assert(personagem.test_move(Transform2D(0, origem), ate_a_borda, batida))
+		assert(batida.get_collider() == solidos)
+		assert(solidos.shape_owner_get_owner(solidos.shape_find_owner(batida.get_collider_shape_index())) == lenha)
+	await _conferir_caminho_do_brasa(origem, Vector2(275, 677))
+
+
+func _conferir_obstaculo_do_brasa(obstaculo: Node2D, origem: Vector2, destino: Vector2) -> void:
+	var brasa = current_scene.brasa
+	var jogador = current_scene.player
+	var solidos := obstaculo.get_parent() as StaticBody2D
+	var deslocamento := destino - origem
+	var inicio := Transform2D(0.0, origem)
+	var contato_kiro := KinematicCollision2D.new()
+	var contato_brasa := KinematicCollision2D.new()
+	assert(jogador.test_move(inicio, deslocamento, contato_kiro))
+	assert(brasa.test_move(inicio, deslocamento, contato_brasa))
+	assert(contato_kiro.get_collider() == solidos and contato_brasa.get_collider() == solidos)
+	assert(solidos.shape_owner_get_owner(solidos.shape_find_owner(contato_kiro.get_collider_shape_index())) == obstaculo)
+	assert(contato_brasa.get_travel().is_equal_approx(contato_kiro.get_travel()))
+	jogador.global_position = origem
+	brasa.chegar_com(jogador, deslocamento)
+	assert(brasa.global_position.is_equal_approx(origem + contato_kiro.get_travel()))
+
+
+func _conferir_caminho_do_brasa(origem: Vector2, destino: Vector2) -> void:
+	var brasa = current_scene.brasa
+	var jogador = current_scene.player
+	brasa.reposicionar(origem)
+	jogador.global_position = destino
+	assert(brasa.test_move(brasa.global_transform, destino - origem))
+	assert(await _esperar(func(): return brasa.global_position.distance_to(jogador.global_position) < 70.0, 360))
 
 
 func _atravessar_ponte_alta() -> void:
-	await _mover(Vector2(383, 521))
-	await _mover(Vector2(383, 218))
-	await _mover(Vector2(813, 218))
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(383, 521))
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(383, 218))
+	await _mover(Mapa.MARGEM_ORIGEM + Vector2(813, 218))
 
 
 func _conferir_estado_margem() -> void:
-	_conferir(_progresso.Etapa.CONCLUIDA, 100, true, true)
+	_conferir(_progresso.Etapa.CONCLUIDA, XP_APOS_TRILHA, true, true)
 	assert(_progresso.infusoes == 1 and current_scene.hud._infusions == 1)
 	assert(_progresso.brasa_recrutado and current_scene.brasa.visible)
 	assert(_progresso.portao_margem_aberto and current_scene.margem.portao_aberto)
@@ -1041,7 +1335,7 @@ func _mover(destino: Vector2) -> void:
 	else:
 		_evento_tecla(tecla, true)
 	var chegou := false
-	for quadro in 300:
+	for quadro in maxi(300, ceili(deslocamento.length() / (Kiro.SPEED / 60.0)) + 90):
 		await physics_frame
 		if (destino - jogador.global_position).dot(direcao) <= 4.0:
 			chegou = true

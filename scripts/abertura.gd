@@ -10,49 +10,53 @@ const Chuva := preload("res://scripts/chuva.gd")
 const Brasa := preload("res://scripts/brasa.gd")
 const Margem := preload("res://scripts/margem_leste.gd")
 const Relogio := preload("res://scripts/relogio_do_mundo.gd")
+const Mundo := preload("res://scripts/mundo_exterior.gd")
+const Mapa := preload("res://scripts/mapa_exterior.gd")
 
 enum AcaoRegional { NENHUMA, CHAMAR_BRASA, ILUMINAR_INSCRICAO, ABRIR_PORTAO }
 
 const STRIKE_REACH := 68.0
 const STRIKE_ARC_COSINE := 0.58
+const NOMES_AREAS := {
+	Progresso.Area.CASA: "Casa de Kiro",
+	Progresso.Area.QUINTAL: "Arredores da casa",
+	Progresso.Area.TRILHA: "Trilha do Vale",
+	Progresso.Area.MARGEM_LESTE: "Margem Leste",
+}
 
 @export var area := Progresso.Area.CASA
 
 @onready var player: Player = $Actors/Protagonista
 @onready var hud: HUD = $Interface/HUD
-@onready var door: Area2D = $Door
-@onready var return_spawn: Marker2D = $ReturnSpawn
+@onready var door: Area2D = get_node_or_null("Door")
+@onready var return_spawn: Marker2D = get_node_or_null("ReturnSpawn")
 @onready var chest: Chest = get_node_or_null("Actors/Bau")
 @onready var infusion_kit: Area2D = get_node_or_null("InfusionKit")
 @onready var dummy: Dummy = get_node_or_null("Actors/Boneco")
 @onready var dummy_range: Area2D = get_node_or_null("DummyRange")
-@onready var trail_gate: Area2D = get_node_or_null("TrailGate")
 @onready var lookout: Area2D = get_node_or_null("Lookout")
-@onready var shortcut: Area2D = get_node_or_null("Shortcut")
-@onready var east_gate: Area2D = get_node_or_null("EastGate")
 @onready var shelter_gate: Area2D = get_node_or_null("ShelterGate")
 @onready var brasa_meeting: Area2D = get_node_or_null("BrasaMeeting")
 @onready var inscription: Area2D = get_node_or_null("Inscription")
 @onready var brasa: Brasa = get_node_or_null("Actors/Brasa")
 @onready var enemy: Sentinel = get_node_or_null("Actors/Sentinela")
 @onready var _occluders := find_children("Ocultacao*", "Polygon2D")
-@onready var _paisagem: CanvasItem = $Arte if area == Progresso.Area.TRILHA else $Cenario
+@onready var _paisagem: CanvasItem = get_node_or_null("Cenario")
 @onready var chuva: Chuva = get_node_or_null("Chuva")
-@onready var margem: Margem = _paisagem as Margem
+@onready var margem: Margem
+@onready var mundo: Mundo = get_node_or_null("Setores")
+@onready var camera: Camera2D = player.get_node_or_null("Camera2D")
+@onready var luz_do_mundo: CanvasModulate = get_node_or_null("LuzDoMundo")
 
 var _changing_scene := false
 var _abrindo_bau := false
 var _test_animations := "--testar-animacoes" in OS.get_cmdline_user_args()
 var _segundo_da_luz := -1
 var _luz_do_cenario := Color.WHITE
+var _setor_atual: StringName
 
 
 func _ready() -> void:
-	var trilha_bloqueada := area == Progresso.Area.TRILHA and Progresso.etapa != Progresso.Etapa.CONCLUIDA
-	var margem_bloqueada := area == Progresso.Area.MARGEM_LESTE and not Progresso.trilha_concluida()
-	if trilha_bloqueada or margem_bloqueada:
-		_change_area.call_deferred(Progresso.CENAS[Progresso.area])
-		return
 	hud.interaction_pressed.connect(_interact)
 	hud.inventory_pressed.connect(_toggle_inventory)
 	hud.equip_pressed.connect(_equip)
@@ -60,6 +64,7 @@ func _ready() -> void:
 	hud.attack_pressed.connect(_attack)
 	hud.dodge_pressed.connect(_dodge)
 	hud.fury_pressed.connect(_fury_attack)
+	hud.brasa_pressed.connect(_comandar_brasa)
 	hud.retry_save_pressed.connect(_retry_save)
 	hud.painel_bau.fechar_solicitado.connect(_fechar_bau)
 	hud.painel_bau.transferencia_solicitada.connect(_transferir_item_do_bau)
@@ -68,54 +73,163 @@ func _ready() -> void:
 	player.death_animation_finished.connect(_return_home)
 	Progresso.salvamento_atualizado.connect(_on_save_attempt)
 	hud.set_save_state(Progresso.salvamento_pendente, Progresso.aviso_carregamento)
-	Progresso.entrar_na_area(area)
 	player.health = Progresso.vida
 	player.stamina = Progresso.estamina
 	player.fury = Progresso.furia
-	if Progresso.ponto != Progresso.Ponto.INICIO:
-		var spawn := return_spawn
-		match Progresso.ponto:
-			Progresso.Ponto.VOLTA_DA_TRILHA:
-				spawn = $TrailSpawn
-			Progresso.Ponto.VOLTA_DA_MARGEM:
-				spawn = $EastSpawn
-		player.global_position = spawn.global_position
-		var facing_target := player.global_position + Vector2.UP
-		if area == Progresso.Area.QUINTAL and spawn == return_spawn:
-			facing_target = player.global_position + door.global_position.direction_to(player.global_position)
-		player.look_at_point(facing_target)
-	match area:
-		Progresso.Area.CASA:
-			hud.set_location("Casa de Kiro")
-			infusion_kit.visible = not Progresso.estojo_recolhido
-		Progresso.Area.QUINTAL:
-			hud.set_location("Arredores da casa")
-		Progresso.Area.TRILHA:
-			hud.set_location("Trilha do Vale")
-			if Progresso.trilha_concluida():
-				enemy.queue_free()
-			else:
-				enemy.player = player
-				enemy.defeated.connect(_finish_trail)
-				enemy.perfect_dodge.connect(_on_perfect_dodge)
-		Progresso.Area.MARGEM_LESTE:
-			hud.set_location("Margem Leste")
-			_sincronizar_marcos()
-	if chest:
+	if mundo:
+		_iniciar_exterior()
+	else:
+		Progresso.entrar_na_area(area)
+		if Progresso.ponto != Progresso.Ponto.INICIO:
+			player.global_position = return_spawn.global_position
+			player.look_at_point(player.global_position + Vector2.UP)
+		infusion_kit.visible = not Progresso.estojo_recolhido
 		chest.restaurar(Progresso.bau_aberto(area))
-	if brasa and Progresso.brasa_recrutado:
-		brasa.seguir(player, true)
-	var camera := player.get_node_or_null("Camera2D") as Camera2D
-	if camera:
-		camera.reset_smoothing()
+	hud.set_location(NOMES_AREAS[area])
+	_configurar_brasa()
 	_sync_progress()
 	_sync_combat()
 	_atualizar_ambiente()
 
 
+func _iniciar_exterior() -> void:
+	area = Progresso.area if Progresso.area != Progresso.Area.CASA else Progresso.Area.QUINTAL
+	var salvo := Progresso.posicao_exterior
+	var id := Mapa.setor_em(salvo)
+	if salvo == Vector2.ZERO or id == &"" or Mapa.SETORES[id].area != area:
+		salvo = Mapa.posicao_antiga(area, Progresso.ponto)
+	player.global_position = salvo
+	var saiu_de_casa := Progresso.area == Progresso.Area.CASA
+	player.look_at_point(salvo + (Vector2.DOWN if saiu_de_casa else Vector2.UP))
+	camera.reset_smoothing()
+	mundo.setor_montado.connect(_ao_montar_setor)
+	mundo.setor_desmontando.connect(_ao_desmontar_setor)
+	mundo.iniciar($Actors, salvo, camera)
+	_validar_posicao_inicial()
+	_setor_atual = Mapa.setor_em(player.global_position)
+	Progresso.entrar_na_area(area, player.global_position)
+	camera.reset_smoothing()
+
+
+func _validar_posicao_inicial() -> void:
+	var salvo := player.global_position
+	var local := salvo - Mapa.MARGEM_ORIGEM
+	var cheio := Progresso.relogio.estado_do_vau() == Relogio.Vau.ALAGADO
+	if area == Progresso.Area.MARGEM_LESTE and cheio and Margem.FAIXA_VAU.has_point(local):
+		salvo = Mapa.MARGEM_ORIGEM + Margem.ponto_seco(local)
+	if _posicao_livre(salvo):
+		player.global_position = salvo
+		return
+	for raio in [20.0, 36.0, 58.0, 86.0, 126.0]:
+		for direcao in 16:
+			var ponto := salvo + Vector2.RIGHT.rotated(direcao * TAU / 16.0) * float(raio)
+			var setor := Mapa.setor_em(ponto)
+			if setor != &"" and Mapa.SETORES[setor].area == area and _posicao_livre(ponto):
+				player.global_position = ponto
+				return
+	player.global_position = Mapa.posicao_antiga(area, Progresso.ponto)
+	mundo.preparar_posicao(player.global_position, camera)
+
+
+func _posicao_livre(ponto: Vector2) -> bool:
+	if area == Progresso.Area.MARGEM_LESTE and Progresso.relogio.estado_do_vau() == Relogio.Vau.ALAGADO \
+		and Margem.FAIXA_VAU.has_point(ponto - Mapa.MARGEM_ORIGEM):
+		return false
+	var forma := player.get_node("CollisionShape2D") as CollisionShape2D
+	var consulta := PhysicsShapeQueryParameters2D.new()
+	consulta.shape = forma.shape
+	consulta.transform = Transform2D(0.0, ponto + forma.position)
+	consulta.collision_mask = player.collision_mask
+	return get_world_2d().direct_space_state.intersect_shape(consulta, 1).is_empty()
+
+
+func _ao_montar_setor(id: StringName) -> void:
+	match id:
+		Mapa.QUINTAL:
+			door = mundo.obter(id, "Door")
+			return_spawn = mundo.obter(id, "ReturnSpawn")
+			chest = mundo.obter(id, "Actors/Bau")
+			chest.restaurar(Progresso.bau_aberto(Progresso.Area.QUINTAL))
+			dummy = mundo.obter(id, "Actors/Boneco")
+			dummy_range = mundo.obter(id, "DummyRange")
+		Mapa.TRILHA:
+			lookout = mundo.obter(id, "Lookout")
+			brasa_meeting = mundo.obter(id, "BrasaMeeting")
+			enemy = mundo.obter(id, "Actors/Sentinela")
+			if Progresso.trilha_concluida():
+				enemy.queue_free()
+				enemy = null
+			else:
+				enemy.player = player
+				enemy.set_physics_process(not hud.inventory_open)
+				enemy.limites_da_guarda = Mapa.SETORES[Mapa.TRILHA].limites.grow(96.0)
+				enemy.restaurar(Progresso.sentinela)
+				enemy.defeated.connect(_finish_trail)
+				enemy.perfect_dodge.connect(_on_perfect_dodge)
+		Mapa.MARGEM:
+			margem = mundo.obter(id, "Cenario")
+			shelter_gate = mundo.obter(id, "ShelterGate")
+			inscription = mundo.obter(id, "Inscription")
+			_sincronizar_marcos()
+	_segundo_da_luz = -1
+
+
+func _ao_desmontar_setor(id: StringName) -> void:
+	match id:
+		Mapa.QUINTAL:
+			door = null
+			return_spawn = null
+			chest = null
+			dummy = null
+			dummy_range = null
+		Mapa.TRILHA:
+			_registrar_sentinela()
+			enemy = null
+			lookout = null
+			brasa_meeting = null
+		Mapa.MARGEM:
+			margem = null
+			shelter_gate = null
+			inscription = null
+
+
+func _atualizar_exterior() -> void:
+	var posicao := player.global_position
+	var proximo := Mapa.setor_em(posicao)
+	if proximo != &"" and proximo != _setor_atual:
+		_setor_atual = proximo
+		area = Mapa.SETORES[proximo].area as Progresso.Area
+		Progresso.entrar_na_area(area, posicao, false)
+		_segundo_da_luz = -1
+		hud.set_location(NOMES_AREAS[area])
+		_sync_progress()
+	elif proximo != &"":
+		Progresso.posicao_exterior = posicao
+	var retidos: Array[Vector2] = []
+	var seguidor := Vector2.INF
+	if brasa.visible and Progresso.brasa_recrutado and Progresso.brasa_area_espera == Progresso.BRASA_SEGUINDO:
+		seguidor = brasa.global_position
+	if is_instance_valid(enemy) and (enemy.in_combat() or Mapa.setor_em(enemy.global_position) != Mapa.TRILHA):
+		retidos.append(Mapa.TRILHA_ORIGEM + Vector2(808, 417))
+		retidos.append(enemy.global_position)
+	if _menu_aberto() and chest and chest.global_position.distance_to(posicao) < 145.0:
+		retidos.append(chest.global_position)
+	mundo.atualizar(camera, posicao, player.get_real_velocity(), retidos, seguidor)
+	_sincronizar_comando_do_brasa()
+
+
+func _registrar_sentinela() -> void:
+	if is_instance_valid(enemy) and not Progresso.trilha_concluida():
+		Progresso.sentinela = enemy.estado_para_salvar()
+
+
 func _physics_process(delta: float) -> void:
-	if not _changing_scene and not _menu_aberto():
-		Progresso.avancar_relogio(delta)
+	if not _changing_scene and player.health > 0:
+		if mundo:
+			_registrar_sentinela()
+			_atualizar_exterior()
+		if not _menu_aberto():
+			Progresso.avancar_relogio(delta)
 	_atualizar_ambiente()
 	player.touch_direction = hud.move_direction
 	_sync_combat()
@@ -135,11 +249,7 @@ func _physics_process(delta: float) -> void:
 			Progresso.Area.CASA:
 				action = "Voltar para casa"
 			Progresso.Area.QUINTAL:
-				action = "Sair da casa" if area == Progresso.Area.CASA else "Voltar ao quintal"
-			Progresso.Area.TRILHA:
-				action = "Voltar à trilha" if area == Progresso.Area.MARGEM_LESTE else "Entrar na trilha"
-			Progresso.Area.MARGEM_LESTE:
-				action = "Seguir à Margem Leste"
+				action = "Sair da casa"
 		hint_key = "E"
 		hint = action
 	elif regional != AcaoRegional.NENHUMA:
@@ -152,10 +262,8 @@ func _physics_process(delta: float) -> void:
 				action = "Abrir portão do abrigo"
 		hint_key = "E"
 		hint = action
-	elif east_gate and east_gate.overlaps_body(player):
-		hint = "Derrote a sentinela para seguir a leste"
-	elif trail_gate and trail_gate.overlaps_body(player):
-		hint = "Conclua o treino para seguir pela trilha"
+	elif mundo and not mundo.aviso_em(player.global_position).is_empty():
+		hint = mundo.aviso_em(player.global_position)
 	elif lookout and lookout.overlaps_body(player) and not Progresso.desvio_descoberto:
 		action = "Examinar o marco"
 		hint_key = "E"
@@ -198,6 +306,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"fury", false):
 		get_viewport().set_input_as_handled()
 		_fury_attack()
+	elif event.is_action_pressed(&"command_brasa", false):
+		get_viewport().set_input_as_handled()
+		_comandar_brasa()
 	elif Progresso.salvamento_pendente and event.is_action_pressed(&"retry_save", false):
 		get_viewport().set_input_as_handled()
 		_retry_save()
@@ -287,24 +398,9 @@ func _transferir_item_do_bau(pegar: bool, indice: int) -> void:
 
 
 func _exit_in_range() -> int:
-	if door.overlaps_body(player):
-		match area:
-			Progresso.Area.QUINTAL:
-				return Progresso.Area.CASA
-			Progresso.Area.MARGEM_LESTE:
-				return Progresso.Area.TRILHA
-			_:
-				return Progresso.Area.QUINTAL
-	if trail_gate and trail_gate.overlaps_body(player) and Progresso.etapa == Progresso.Etapa.CONCLUIDA:
-		return Progresso.Area.TRILHA
-	if shortcut and shortcut.overlaps_body(player) and Progresso.trilha_concluida():
-		return Progresso.Area.CASA
-	if east_gate and east_gate.overlaps_body(player) and Progresso.trilha_concluida():
-		return Progresso.Area.MARGEM_LESTE
-	if shelter_gate and shelter_gate.overlaps_body(player) and Progresso.portao_margem_aberto:
-		return Progresso.Area.CASA
+	if door and door.overlaps_body(player):
+		return Progresso.Area.CASA if mundo else Progresso.Area.QUINTAL
 	return -1
-
 
 func _acao_regional() -> AcaoRegional:
 	if brasa_meeting and not Progresso.brasa_recrutado and brasa_meeting.overlaps_body(player):
@@ -321,10 +417,14 @@ func _interagir_na_regiao(acao: AcaoRegional) -> void:
 		AcaoRegional.CHAMAR_BRASA:
 			Progresso.recrutar_brasa()
 			brasa.seguir(player)
+			_sincronizar_comando_do_brasa()
 			hud.show_combat_notice("Brasa agora acompanha Kiro")
 		AcaoRegional.ILUMINAR_INSCRICAO:
 			if not Progresso.brasa_recrutado:
 				hud.show_combat_notice("Brasa pode iluminar a inscrição")
+				return
+			if not brasa.visible:
+				hud.show_combat_notice("Traga Brasa até a inscrição")
 				return
 			if brasa.global_position.distance_to(inscription.global_position) > 135.0:
 				hud.show_combat_notice("Espere Brasa se aproximar")
@@ -339,7 +439,53 @@ func _interagir_na_regiao(acao: AcaoRegional) -> void:
 	_sync_progress()
 
 
+func _configurar_brasa() -> void:
+	if mundo and not Progresso.brasa_recrutado:
+		brasa.reposicionar(Mapa.TRILHA_ORIGEM + Vector2(564, 699))
+		brasa.show()
+	if brasa and Progresso.brasa_recrutado:
+		if Progresso.brasa_area_espera == Progresso.BRASA_SEGUINDO:
+			var lado := Vector2(-35, -25) if area == Progresso.Area.CASA else Vector2(-35, 25)
+			brasa.chegar_com(player, lado)
+		elif Progresso.brasa_area_espera == area or (mundo and Progresso.brasa_area_espera != Progresso.Area.CASA):
+			brasa.reposicionar(Progresso.brasa_posicao_espera)
+			brasa.esperar()
+	_sincronizar_comando_do_brasa()
+
+
+func _comandar_brasa() -> void:
+	if _changing_scene or _menu_aberto() or player.is_in_reaction() or not _brasa_disponivel():
+		return
+	if Progresso.brasa_area_espera == Progresso.BRASA_SEGUINDO:
+		brasa.esperar()
+		var setor: StringName = Mapa.setor_em(brasa.global_position) if mundo else &""
+		var local: int = Mapa.SETORES[setor].area if setor != &"" else area
+		Progresso.mandar_brasa_esperar(brasa.global_position, local)
+	else:
+		brasa.seguir(player)
+		Progresso.mandar_brasa_seguir()
+	_sincronizar_comando_do_brasa()
+
+
+func _brasa_disponivel() -> bool:
+	return Progresso.brasa_recrutado and brasa and brasa.visible and (
+		Progresso.brasa_area_espera in [Progresso.BRASA_SEGUINDO, area]
+		or brasa.global_position.distance_squared_to(player.global_position) < 145.0 * 145.0
+	)
+
+
+func _sincronizar_comando_do_brasa() -> void:
+	if not Progresso.brasa_recrutado:
+		hud.set_brasa_command("", false)
+	elif not _brasa_disponivel():
+		hud.set_brasa_command("Brasa espera · %s" % NOMES_AREAS[Progresso.brasa_area_espera], false)
+	else:
+		var seguindo := Progresso.brasa_area_espera == Progresso.BRASA_SEGUINDO
+		hud.set_brasa_command("Brasa · Esperar" if seguindo else "Brasa · Seguir", true)
+
 func _sincronizar_marcos() -> void:
+	if mundo:
+		mundo.atualizar_passagens()
 	if margem:
 		margem.atualizar_marcos(Progresso.portao_margem_aberto, Progresso.inscricao_iluminada)
 
@@ -347,6 +493,7 @@ func _sincronizar_marcos() -> void:
 func _change_area(path: String) -> void:
 	_changing_scene = true
 	if player.health > 0:
+		_registrar_sentinela()
 		Progresso.estamina = player.stamina
 		Progresso.furia = player.fury
 	player.can_move = false
@@ -365,7 +512,7 @@ func _toggle_inventory() -> void:
 	player.can_move = not hud.inventory_open
 	if is_instance_valid(enemy):
 		enemy.set_physics_process(not hud.inventory_open)
-	if brasa and Progresso.brasa_recrutado:
+	if brasa and brasa.visible:
 		brasa.set_physics_process(not hud.inventory_open)
 
 
@@ -408,7 +555,8 @@ func _dodge() -> void:
 
 
 func _fury_attack() -> void:
-	if _changing_scene or _menu_aberto() or area != Progresso.Area.TRILHA or not Progresso.espada_equipada():
+	if _changing_scene or _menu_aberto() or (area != Progresso.Area.TRILHA and not player.in_combat) \
+		or not Progresso.espada_equipada():
 		return
 	if player.fury < player.MAX_FURY:
 		hud.show_combat_notice("Fúria ainda indisponível")
@@ -423,9 +571,12 @@ func _on_strike(direction: Vector2, empowered: bool) -> void:
 		var reach := 100.0 if empowered else STRIKE_REACH
 		if Vision.dentro_do_arco(origin, enemy.target_point(), direction, reach, STRIKE_ARC_COSINE) \
 			and Vision.entre_pontos(get_world_2d(), origin, enemy.target_point()):
-			if enemy.take_damage(55 if empowered else 25) and not empowered:
-				player.gain_fury(34.0)
-		return
+			if enemy.take_damage(55 if empowered else 25):
+				if not empowered:
+					player.gain_fury(34.0)
+				_registrar_sentinela()
+				Progresso.salvar(false)
+				return
 	if not dummy:
 		return
 	var target := dummy.global_position + Vector2(0, -8)
@@ -436,7 +587,7 @@ func _on_strike(direction: Vector2, empowered: bool) -> void:
 	if hit.get("collider") != dummy:
 		return
 	dummy.react_to_hit(direction)
-	var gained := Progresso.concluir_treino()
+	var gained := Progresso.registrar_golpe_no_boneco()
 	if gained > 0:
 		_sync_progress()
 		hud.show_xp_reward(gained)
@@ -457,6 +608,7 @@ func _on_perfect_dodge() -> void:
 
 
 func _finish_trail() -> void:
+	Progresso.sentinela = {}
 	var previous_level := Progresso.nivel()
 	var gained := Progresso.concluir_trilha()
 	if gained > 0:
@@ -470,7 +622,7 @@ func _finish_trail() -> void:
 
 func _sync_combat() -> void:
 	player.in_combat = is_instance_valid(enemy) and enemy.in_combat()
-	hud.set_combat(player.health, player.stamina, player.fury, player.ATTACK_COST, player.dodge_cost(), area == Progresso.Area.TRILHA)
+	hud.set_combat(player.health, player.stamina, player.fury, player.ATTACK_COST, player.dodge_cost(), area == Progresso.Area.TRILHA or player.in_combat)
 
 
 func _update_occluders() -> void:
@@ -489,31 +641,46 @@ func _atualizar_ambiente() -> void:
 	if _segundo_da_luz == relogio.segundos:
 		return
 	_segundo_da_luz = relogio.segundos
-	var regiao := Relogio.Regiao.MARGEM_LESTE if margem else Relogio.Regiao.VALE
+	var regiao := Relogio.Regiao.MARGEM_LESTE if area == Progresso.Area.MARGEM_LESTE else Relogio.Regiao.VALE
 	_luz_do_cenario = relogio.cor_da_luz(regiao)
-	var intensidade := 0.0
-	if chuva:
-		intensidade = relogio.intensidade_chuva()
+	var chuva_no_vale := relogio.intensidade_chuva()
+	var intensidade := chuva_no_vale * _exposicao_a_chuva() if mundo else 0.0
+	if mundo:
 		chuva.ajustar(intensidade)
-		_luz_do_cenario = _luz_do_cenario.lerp(Color("#a8bec1"), intensidade * 0.34)
+		luz_do_mundo.color = relogio.cor_da_luz(Relogio.Regiao.VALE).lerp(Color("#a8bec1"), intensidade * 0.34)
 		if is_instance_valid(enemy):
-			enemy.rain = intensidade
-	elif area == Progresso.Area.CASA:
+			enemy.rain = chuva_no_vale
+		if margem:
+			_atualizar_vau(relogio.estado_do_vau())
+	else:
 		_luz_do_cenario = Color.WHITE.lerp(_luz_do_cenario, 0.43)
-	if margem:
-		_atualizar_vau(relogio.estado_do_vau())
-	_paisagem.modulate = _luz_do_cenario
+		_paisagem.modulate = _luz_do_cenario
 	hud.set_world_clock(
 		relogio.texto_hora(regiao), relogio.NOMES_FASES[relogio.fase(regiao)], intensidade > 0.04, relogio.texto_fuso(regiao)
 	)
+
+
+func _exposicao_a_chuva() -> float:
+	var limites: Rect2 = Mapa.SETORES[Mapa.TRILHA].limites
+	var ponto := player.global_position
+	var da_entrada := ponto - limites.position
+	var da_saida := limites.end - ponto
+	var distancia := minf(minf(da_entrada.x, da_entrada.y), minf(da_saida.x, da_saida.y))
+	return smoothstep(0.0, 120.0, distancia)
 
 
 func _atualizar_vau(estado: Relogio.Vau) -> void:
 	var anterior := margem.estado
 	if anterior == estado:
 		return
-	var afastou_kiro := margem.atualizar_vau(estado, player, brasa)
-	if afastou_kiro or (anterior != -1 and estado != Relogio.Vau.BAIXO):
+	var companheiro := brasa if brasa and brasa.visible else null
+	var afastou_kiro := margem.atualizar_vau(estado, player, companheiro)
+	if companheiro and Progresso.brasa_area_espera == Progresso.Area.MARGEM_LESTE \
+		and companheiro.global_position != Progresso.brasa_posicao_espera:
+		Progresso.mandar_brasa_esperar(companheiro.global_position, Progresso.Area.MARGEM_LESTE)
+	if afastou_kiro:
+		Progresso.posicao_exterior = player.global_position
+	if afastou_kiro or (area == Progresso.Area.MARGEM_LESTE and anterior != -1 and estado != Relogio.Vau.BAIXO):
 		hud.show_combat_notice(margem.aviso_do_vau())
 	_sync_progress()
 
@@ -532,14 +699,16 @@ func _sync_progress() -> void:
 	hud.set_infusions(Progresso.infusoes)
 	hud.set_progress(Progresso.nivel(), Progresso.xp_no_nivel(), Progresso.XP_POR_NIVEL)
 	player.dodge_upgraded = Progresso.trilha_concluida()
-	if margem:
+	if mundo:
+		mundo.atualizar_passagens()
+	if area == Progresso.Area.MARGEM_LESTE and margem:
 		var titulo := "Atalho liberado" if Progresso.portao_margem_aberto else "Abra o portão do abrigo"
-		var rumo := "Use o portão para voltar à casa." if Progresso.portao_margem_aberto else "Siga até o portão na outra margem."
+		var rumo := "Siga pelo caminho do abrigo para voltar à casa." if Progresso.portao_margem_aberto else "Siga até o portão na outra margem."
 		hud.set_objective(titulo, rumo + "\n" + margem.aviso_do_vau(), Progresso.portao_margem_aberto, "MARGEM LESTE")
 		return
 	if area == Progresso.Area.TRILHA:
 		if Progresso.trilha_concluida():
-			hud.set_objective("Missão concluída", "Siga a leste para a Margem Leste.\nO atalho ao norte volta à casa.", true, "TRILHA DO VALE")
+			hud.set_objective("Missão concluída", "Pegue o atalho ao norte.\nNo cruzamento, siga a leste.", true, "TRILHA DO VALE")
 		else:
 			var optional := "Mirante descoberto." if Progresso.desvio_descoberto else "Opcional: encontre o mirante ao sul."
 			hud.set_objective("Derrote a sentinela", "Siga a trilha até as ruínas.\n" + optional, false, "TRILHA DO VALE")

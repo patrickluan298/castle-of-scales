@@ -11,20 +11,26 @@ const Player := preload("res://scripts/protagonista.gd")
 const Relogio := preload("res://scripts/relogio_do_mundo.gd")
 const Inventario := preload("res://scripts/inventario.gd")
 
+const Mapa := preload("res://scripts/mapa_exterior.gd")
+const MUNDO := "res://scenes/mundo_exterior.tscn"
+
 const CENAS := {
 	Area.CASA: "res://scenes/casa_de_kiro.tscn",
-	Area.QUINTAL: "res://scenes/arredores_de_kiro.tscn",
-	Area.TRILHA: "res://scenes/trilha_do_vale.tscn",
-	Area.MARGEM_LESTE: "res://scenes/margem_leste.tscn",
+	Area.QUINTAL: MUNDO,
+	Area.TRILHA: MUNDO,
+	Area.MARGEM_LESTE: MUNDO,
 }
 const XP_POR_NIVEL := 100
 const TREINO := "tutorial.boneco_de_treino"
 const XP_TREINO := 40
+const XP_GOLPE_NO_BONECO := 5
 const MISSAO_TRILHA := "trilha.sentinela"
 const XP_TRILHA := 60
 const CURA_INFUSAO := 35
 const DOSES_DO_ESTOJO := 2
-const VERSAO := 6
+const BRASA_SEGUINDO := -1
+const VERSAO := 8
+const CAMPOS_V8 := {"posicao_exterior": Vector2.ZERO, "sentinela": {}}
 const CAMPOS_V2 := {"vida": Player.MAX_HEALTH, "desvio_descoberto": false}
 const CAMPOS_V4 := {
 	"estojo_recolhido": false,
@@ -32,6 +38,7 @@ const CAMPOS_V4 := {
 	"inscricao_iluminada": false,
 	"portao_margem_aberto": false,
 }
+const CAMPOS_V7 := {"brasa_area_espera": BRASA_SEGUINDO, "brasa_posicao_espera": Vector2.ZERO}
 const INTERVALO_SALVAR_RELOGIO := 10.0
 const ARQUIVO := "user://partida.cfg"
 const TEMPORARIO := "user://partida.tmp"
@@ -41,6 +48,8 @@ const COPIA_TEMPORARIA := "user://partida.anterior.tmp"
 var etapa := Etapa.SAIR
 var area := Area.CASA
 var ponto := Ponto.INICIO
+var posicao_exterior := Vector2.ZERO
+var sentinela: Dictionary = {}
 var xp_total := 0
 var vida := Player.MAX_HEALTH
 var infusoes: int:
@@ -48,6 +57,8 @@ var infusoes: int:
 		return Inventario.contar(_inventario, Inventario.INFUSAO)
 var estojo_recolhido := false
 var brasa_recrutado := false
+var brasa_area_espera := BRASA_SEGUINDO
+var brasa_posicao_espera := Vector2.ZERO
 var inscricao_iluminada := false
 var portao_margem_aberto := false
 var desvio_descoberto := false
@@ -64,6 +75,8 @@ var _espada_equipada := false
 var _bau_casa_aberto := false
 var _bau_quintal_aberto := false
 var _recompensas := PackedStringArray()
+var _posicao_salva := Vector2.ZERO
+var _sentinela_salva: Dictionary = {}
 var _hora_salva := Relogio.HORA_INICIAL
 var _tempo_desde_salvamento := 0.0
 var _app_pausado := false
@@ -83,6 +96,10 @@ func _ready() -> void:
 		etapa = dados["etapa"] as Etapa
 		area = dados["area"] as Area
 		ponto = dados["ponto"] as Ponto
+		posicao_exterior = dados["posicao_exterior"]
+		sentinela = dados["sentinela"]
+		_posicao_salva = posicao_exterior
+		_sentinela_salva = sentinela.duplicate()
 		xp_total = dados["xp_total"]
 		_inventario = dados["inventario"]
 		_bau_casa = dados["bau_casa"]
@@ -94,6 +111,8 @@ func _ready() -> void:
 		vida = dados["vida"]
 		estojo_recolhido = dados["estojo_recolhido"]
 		brasa_recrutado = dados["brasa_recrutado"]
+		brasa_area_espera = dados["brasa_area_espera"]
+		brasa_posicao_espera = dados["brasa_posicao_espera"]
 		inscricao_iluminada = dados["inscricao_iluminada"]
 		portao_margem_aberto = dados["portao_margem_aberto"]
 		desvio_descoberto = dados["desvio_descoberto"]
@@ -128,23 +147,20 @@ func avancar_relogio(delta: float) -> void:
 
 
 func _salvar_relogio() -> void:
-	if is_node_ready() and relogio.segundos != _hora_salva:
+	if is_node_ready() and (relogio.segundos != _hora_salva or posicao_exterior != _posicao_salva \
+		or sentinela != _sentinela_salva or salvamento_pendente):
 		salvar(false)
 
 
-func entrar_na_area(destino: Area) -> void:
+func entrar_na_area(destino: Area, posicao := Vector2.ZERO, mostrar_confirmacao := true) -> void:
+	posicao_exterior = posicao
 	if area == destino:
 		return
 	ponto = Ponto.ENTRADA
-	if destino == Area.QUINTAL and area == Area.TRILHA:
-		ponto = Ponto.VOLTA_DA_TRILHA
-	elif destino == Area.TRILHA and area == Area.MARGEM_LESTE:
-		ponto = Ponto.VOLTA_DA_MARGEM
 	area = destino
 	if area == Area.QUINTAL and etapa == Etapa.SAIR:
 		etapa = Etapa.EXPLORAR
 	salvar()
-
 
 func bau_aberto(local: Area) -> bool:
 	return _bau_casa_aberto if local == Area.CASA else _bau_quintal_aberto
@@ -229,12 +245,16 @@ func equipar_espada() -> void:
 	salvar()
 
 
-func concluir_treino() -> int:
-	if etapa != Etapa.TREINAR or not espada_equipada():
+func registrar_golpe_no_boneco() -> int:
+	if not espada_equipada():
 		return 0
-	etapa = Etapa.CONCLUIDA
-	var ganho := _registrar_xp(TREINO, XP_TREINO)
-	salvar()
+	var ganho := XP_GOLPE_NO_BONECO
+	xp_total += ganho
+	var concluiu_treino := etapa == Etapa.TREINAR
+	if concluiu_treino:
+		etapa = Etapa.CONCLUIDA
+		ganho += _registrar_xp(TREINO, XP_TREINO)
+	salvar(concluiu_treino)
 	return ganho
 
 
@@ -254,6 +274,7 @@ func registrar_vida(restante: int) -> void:
 		furia = 0.0
 		area = Area.CASA
 		ponto = Ponto.ENTRADA
+		posicao_exterior = Vector2.ZERO
 	salvar()
 
 
@@ -290,6 +311,18 @@ func recrutar_brasa() -> void:
 	if not brasa_recrutado:
 		brasa_recrutado = true
 		salvar()
+
+
+func mandar_brasa_esperar(posicao: Vector2, local := -1) -> void:
+	brasa_area_espera = area if local == -1 else local
+	brasa_posicao_espera = posicao
+	salvar(false)
+
+
+func mandar_brasa_seguir() -> void:
+	brasa_area_espera = BRASA_SEGUINDO
+	brasa_posicao_espera = Vector2.ZERO
+	salvar(false)
 
 
 func iluminar_inscricao() -> void:
@@ -347,6 +380,8 @@ func salvar(mostrar_confirmacao := true) -> bool:
 	else:
 		aviso_carregamento = ""
 		_hora_salva = relogio.segundos
+		_posicao_salva = posicao_exterior
+		_sentinela_salva = sentinela.duplicate()
 		_tempo_desde_salvamento = 0.0
 	salvamento_atualizado.emit(mostrar_confirmacao)
 	return erro == OK
@@ -358,6 +393,8 @@ func _dados_da_partida() -> Dictionary:
 		"etapa": etapa,
 		"area": area,
 		"ponto": ponto,
+		"posicao_exterior": posicao_exterior,
+		"sentinela": sentinela,
 		"xp_total": xp_total,
 		"inventario": _inventario,
 		"bau_casa": _bau_casa,
@@ -369,6 +406,8 @@ func _dados_da_partida() -> Dictionary:
 		"vida": vida,
 		"estojo_recolhido": estojo_recolhido,
 		"brasa_recrutado": brasa_recrutado,
+		"brasa_area_espera": brasa_area_espera,
+		"brasa_posicao_espera": brasa_posicao_espera,
 		"inscricao_iluminada": inscricao_iluminada,
 		"portao_margem_aberto": portao_margem_aberto,
 		"desvio_descoberto": desvio_descoberto,
@@ -385,6 +424,12 @@ func _ler_partida(caminho: String) -> Dictionary:
 		return {}
 	var dados := _dados_da_partida()
 	for chave: String in dados:
+		if versao < 8 and chave in CAMPOS_V8:
+			dados[chave] = CAMPOS_V8[chave]
+			continue
+		if versao < 7 and chave in CAMPOS_V7:
+			dados[chave] = CAMPOS_V7[chave]
+			continue
 		if versao < 6 and chave in ["inventario", "bau_casa", "bau_quintal"]:
 			continue
 		if versao < 2 and chave in CAMPOS_V2:
@@ -449,6 +494,23 @@ func _ler_partida(caminho: String) -> Dictionary:
 		return {}
 	if dados["inscricao_iluminada"] and not dados["brasa_recrutado"]:
 		return {}
+	if dados["brasa_area_espera"] != BRASA_SEGUINDO:
+		if not dados["brasa_recrutado"] or dados["brasa_area_espera"] not in Area.values() \
+			or not dados["brasa_posicao_espera"].is_finite():
+			return {}
+	if versao < 8:
+		dados["posicao_exterior"] = Mapa.posicao_antiga(dados["area"], dados["ponto"])
+		if dados["brasa_area_espera"] != BRASA_SEGUINDO:
+			dados["brasa_posicao_espera"] += Mapa.origem_antiga(dados["brasa_area_espera"])
+	if not dados["posicao_exterior"].is_finite():
+		return {}
+	var estado_da_sentinela: Dictionary = dados["sentinela"]
+	if not estado_da_sentinela.is_empty():
+		var vida_salva: Variant = estado_da_sentinela.get("vida")
+		var lugar: Variant = estado_da_sentinela.get("posicao")
+		if not vida_salva is int or vida_salva < 1 or vida_salva > 110 \
+			or not lugar is Vector2 or not lugar.is_finite():
+			return {}
 	if dados["segundos_do_dia"] < 0 or dados["segundos_do_dia"] >= Relogio.SEGUNDOS_DIA:
 		return {}
 	return dados

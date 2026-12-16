@@ -7,6 +7,7 @@ signal infusion_pressed
 signal attack_pressed
 signal dodge_pressed
 signal fury_pressed
+signal brasa_pressed
 signal retry_save_pressed
 
 const SWORD := preload("res://assets/sprites/characters/kiro/128/ataque-espada/espada-base-128.png")
@@ -58,6 +59,8 @@ var _fury := 0
 var _attack_ready := true
 var _dodge_ready := true
 var _fury_unlocked := false
+var _brasa_command := ""
+var _brasa_command_enabled := false
 var _combat_notice := ""
 var _combat_timer := Timer.new()
 var _feedback_timer := Timer.new()
@@ -155,6 +158,14 @@ func set_combat(health: int, stamina: float, fury: float, attack_cost: int, dodg
 	queue_redraw()
 
 
+func set_brasa_command(label: String, enabled: bool) -> void:
+	if label == _brasa_command and enabled == _brasa_command_enabled:
+		return
+	_brasa_command = label
+	_brasa_command_enabled = enabled
+	queue_redraw()
+
+
 func show_combat_notice(message: String) -> void:
 	if _combat_notice == message:
 		return
@@ -242,6 +253,10 @@ func _input(event: InputEvent) -> void:
 			elif _infusions > 0 and _infusion_button().has_point(event.position):
 				get_viewport().set_input_as_handled()
 				infusion_pressed.emit()
+		return
+	if pressed and _brasa_command_enabled and _brasa_button().has_point(event.position):
+		get_viewport().set_input_as_handled()
+		brasa_pressed.emit()
 		return
 	if not _touch_enabled:
 		return
@@ -345,6 +360,13 @@ func _draw() -> void:
 	for line in _context.split("\n"):
 		_text(mission + Vector2(17, baseline), line, 16, PAPER)
 		baseline += 22
+	if not _brasa_command.is_empty():
+		var botao := _brasa_button()
+		var label := _brasa_command
+		if _brasa_command_enabled and not _touch_enabled:
+			label += " · B"
+		_panel(botao, INK, GOLD if _brasa_command_enabled else BORDER)
+		_center_text(botao.get_center() + Vector2(0, 5), label, 16, PAPER if _brasa_command_enabled else MUTED, true)
 
 	if _touch_enabled:
 		_draw_touch()
@@ -366,6 +388,10 @@ func _draw_resources() -> void:
 		if _fury == Player.MAX_FURY:
 			label = "Fúria pronta" if _touch_enabled else "Fúria · G"
 		_draw_meter(start + Vector2(12, 64), label, _fury, Player.MAX_FURY, GOLD)
+
+
+func _brasa_button() -> Rect2:
+	return Rect2(_safe.end.x - 280, _safe.position.y + 134, 280, 48)
 
 
 func _draw_meter(start: Vector2, label: String, value: int, maximum: float, color: Color) -> void:

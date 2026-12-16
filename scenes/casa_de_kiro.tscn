@@ -8,6 +8,8 @@
 [ext_resource type="SpriteFrames" path="res://assets/sprites/environments/fogueira.tres" id="fire"]
 [ext_resource type="PackedScene" path="res://scenes/bau.tscn" id="bau"]
 [ext_resource type="Texture2D" path="res://assets/sprites/items/pocao-de-cura.tres" id="pocao"]
+[ext_resource type="PackedScene" path="res://scenes/brasa.tscn" id="brasa"]
+[ext_resource type="NavigationPolygon" path="res://scenes/navegacao_casa.tres" id="navegacao"]
 
 [sub_resource type="Gradient" id="Ember"]
 offsets = PackedFloat32Array(0, 0.43, 1)
@@ -117,6 +119,9 @@ position = Vector2(500, 300)
 [node name="ReturnSpawn" type="Marker2D" parent="."]
 position = Vector2(500, 449)
 
+[node name="Navegacao" type="NavigationRegion2D" parent="."]
+navigation_polygon = ExtResource("navegacao")
+
 [node name="Solidos" type="StaticBody2D" parent="."]
 collision_mask = 0
 
@@ -190,6 +195,9 @@ shape = SubResource("Rect_40_40")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
+
+[node name="Brasa" parent="Actors" instance=ExtResource("brasa")]
+visible = false
 
 [node name="Bau" parent="Actors" instance=ExtResource("bau")]
 position = Vector2(199, 467)
