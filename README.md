@@ -38,7 +38,7 @@ Para testar dano e morte na cena jogável, execute `godot --path . -- --testar-a
 
 A casa usa uma cena própria. O quintal, a Trilha do Vale e a Margem Leste compõem `scenes/mundo_exterior.tscn`, com uma câmera, um HUD e um Kiro compartilhados durante a exploração. O piso usa camadas de tiles globais, com paginação visual pela câmera. As cenas de setor carregam objetos e colisões. Para conectar um setor, cadastre seus limites, sua área e suas passagens em `scripts/mapa_exterior.gd` e, quando houver objetos próprios, associe a cena do setor.
 
-A arte da casa e do quintal fica em `assets/sprites/environments/` e a lareira usa oito quadros de `fogueira-64.png`. Os sprites de repouso, caminhada, ataque, dano e morte do Kiro ficam em `assets/sprites/characters/kiro/128/`, com quadros de 128×128 nas oito direções. O ataque usa três folhas alinhadas para corpo, espada e luva. Os colisores são editáveis no Godot.
+A arte da casa e do quintal fica em `assets/sprites/environments/` e a lareira usa oito quadros de `fogueira-64.png`. Os sprites de repouso, caminhada, ataque, dano e morte do Kiro ficam em `assets/sprites/characters/kiro/128/`, com quadros de 128×128 nas oito direções. O ataque usa três folhas alinhadas para corpo, espada e luva. Os sprites dos personagens Kiro, Brasa (`dragao-bebe`) e Bernathor são mantidos exclusivamente em suas pastas `128/`. Brasa usa quadros de 128×128 com escala visual 0,5 para preservar seu tamanho no mundo. Os colisores são editáveis no Godot.
 
 ## Verificações no Linux
 

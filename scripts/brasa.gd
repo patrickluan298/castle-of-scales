@@ -1,11 +1,11 @@
 extends CharacterBody2D
 
-const IDLE := preload("res://assets/sprites/characters/dragao-bebe/dragao-bebe-64.png")
-const WALK := preload("res://assets/sprites/characters/dragao-bebe/caminhada/dragao-bebe-caminhada-64.png")
-const FIRE := preload("res://assets/sprites/characters/dragao-bebe/ataque-fogo-azul/dragao-bebe-ataque-fogo-azul-64.png")
-const CELL := 64
+const IDLE := preload("res://assets/sprites/characters/dragao-bebe/128/dragao-bebe-128.png")
+const WALK := preload("res://assets/sprites/characters/dragao-bebe/128/caminhada/dragao-bebe-caminhada-128.png")
+const FIRE := preload("res://assets/sprites/characters/dragao-bebe/128/ataque-fogo-azul/dragao-bebe-ataque-fogo-azul-128.png")
+const CELL := 128
 const COLUMNS := 4
-const FOOT_ROWS := [51, 52, 52, 55, 57, 55, 52, 52]
+const FOOT_ROWS := [102, 104, 104, 110, 114, 110, 104, 104]
 const WALK_FPS := 10.0
 const SPEED := 252.0
 const STOP_DISTANCE := 48.0
@@ -136,7 +136,7 @@ func _face(direction: Vector2) -> void:
 	if direction.is_zero_approx():
 		return
 	_facing_row = posmod(2 - roundi(direction.angle() / (TAU / 8.0)), 8)
-	_sprite.offset.y = CELL * 0.5 - FOOT_ROWS[_facing_row]
+	_sprite.offset.y = -FOOT_ROWS[_facing_row]
 
 
 func _show_idle() -> void:
