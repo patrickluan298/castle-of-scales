@@ -286,6 +286,8 @@ func _physics_process(delta: float) -> void:
 		action = "Recolher poções de cura"
 		hint_key = "E"
 		hint = action
+	elif mundo and not Mapa.aviso_do_vale(player.global_position).is_empty():
+		hint = Mapa.aviso_do_vale(player.global_position)
 	elif Progresso.etapa in [Progresso.Etapa.EQUIPAR, Progresso.Etapa.TREINAR] \
 		and Progresso.tem_espada() and not Progresso.espada_equipada():
 		hint_key = "I"

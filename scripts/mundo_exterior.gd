@@ -276,10 +276,11 @@ func _montar(id: StringName, cena: PackedScene) -> void:
 	atores.y_sort_enabled = true
 	atores.position = limites.position
 	var divisas := _divisas(id, limites)
-	if id == Mapa.CRUZAMENTO:
+	if id == Mapa.CRUZAMENTO or id == Mapa.PINHAL:
 		var trajetos := preload("res://scripts/arte_trilha.gd").new()
 		trajetos.name = "Sinalizacao"
-		trajetos.sinalizar_cruzamento = true
+		trajetos.sinalizar_cruzamento = id == Mapa.CRUZAMENTO
+		trajetos.sinalizar_pinhal = id == Mapa.PINHAL
 		trajetos.position = -limites.position
 		raiz.add_child(trajetos)
 	var colisao := StaticBody2D.new()

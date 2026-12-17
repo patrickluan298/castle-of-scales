@@ -88,5 +88,12 @@ func _executar() -> void:
 	fonte.atualizar(1.0, Rect2(10000, 10000, 100, 100))
 	assert(not fonte.enabled)
 	fonte.free()
+	assert(Mapa.setor_em(Mapa.ACESSO_FLORESTA - Vector2(0, 1)) == Mapa.PINHAL)
+	assert(Mapa.setor_em(Mapa.ACESSO_FLORESTA) == &"")
+	assert(Mapa.setor_em(Mapa.CLAREIRA_VALE) == Mapa.PINHAL)
+	assert(not Mapa.aviso_do_vale(Vector2(860, 2280)).is_empty())
+	assert(Mapa.aviso_do_vale(Vector2(768, 696)).is_empty())
+	for passagem: Dictionary in Mapa.PASSAGENS:
+		assert(not &"entrada_floresta" in passagem.setores)
 	print("PASS infraestrutura_mapa")
 	quit()

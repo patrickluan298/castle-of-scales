@@ -205,6 +205,9 @@ func _espalhar_vegetacao(origem: Vector2i, trechos: Array[Dictionary], baixas: N
 			for trecho: Dictionary in trechos:
 				var distancia := _distancia_do_caminho(ponto, trecho)
 				clareira = maxf(clareira, 1.0 - smoothstep(9.0, 70.0, distancia))
+			# Clareira artesanal: reduz arbustos sem alterar a semente global.
+			var distancia_clareira := ponto.distance_to(MAPA.CLAREIRA_VALE)
+			clareira = maxf(clareira, 1.0 - smoothstep(65.0, 125.0, distancia_clareira))
 			var bosque := _vegetacao.get_noise_2dv(ponto)
 			var fora_da_trilha := MAPA.setor_em(ponto) == &""
 			var distancia_da_cerca := ponto.distance_to(ponto.clamp(propriedade.position, propriedade.end))

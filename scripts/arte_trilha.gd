@@ -1,6 +1,7 @@
 extends Node2D
 
 var sinalizar_cruzamento := false
+var sinalizar_pinhal := false
 
 
 func _draw() -> void:
@@ -12,6 +13,12 @@ func _draw() -> void:
 		_placa(Vector2(881, 1189), "↑ Casa de Kiro")
 		_placa(Vector2(898, 1204), "Margem Leste →")
 		_placa(Vector2(884, 1219), "↓ Trilha do Vale")
+		_placa(Vector2(-365, 1350), "← Fim da trilha")
+		return
+	if sinalizar_pinhal:
+		_placa(Vector2(660, 1860), "Clareira do Pinhal")
+		_placa(Vector2(860, 2280), "↓ Floresta dos Sussurros")
+		_placa(Vector2(860, 2296), "Acesso fechado")
 		return
 	_marco(Vector2(465, 705), Color("#f3cf8b"))
 	_marco(Vector2(1133, 348), Color("#cbab78"))
