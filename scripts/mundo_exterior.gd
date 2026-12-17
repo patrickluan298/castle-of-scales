@@ -4,6 +4,7 @@ signal setor_montado(id: StringName)
 signal setor_desmontando(id: StringName)
 
 const Mapa := preload("res://scripts/mapa_exterior.gd")
+const Infra := preload("res://scripts/infraestrutura_mapa.gd")
 const Terreno := preload("res://scripts/terreno_exterior.gd")
 const PROPRIEDADE := preload("res://scenes/arredores_de_kiro.tscn")
 const PORTEIRA := preload("res://assets/sprites/environments/mundo/porteira.png")
@@ -16,6 +17,7 @@ const MARGEM_NAV := 28.0
 const ESPACAMENTO_NAV := 120.0
 const LIMITE_CENAS_EM_CACHE := 4
 
+var _indice := Infra.new()
 var _setores: Dictionary = {}
 var _solicitados: Dictionary = {}
 var _cenas_em_cache := {Mapa.QUINTAL: PROPRIEDADE}
@@ -29,6 +31,7 @@ var _snap_das_transformacoes := false
 
 func iniciar(atores: Node2D, posicao: Vector2, camera: Camera2D) -> void:
 	_atores = atores
+	_indice.configurar(Mapa.SETORES)
 	_viewport = get_viewport()
 	_snap_dos_vertices = _viewport.snap_2d_vertices_to_pixel
 	_snap_das_transformacoes = _viewport.snap_2d_transforms_to_pixel
@@ -127,8 +130,10 @@ func ids_carregados() -> Array:
 func atualizar_passagens() -> void:
 	for conexao: Dictionary in _conexoes:
 		var aberta := _liberada(conexao.dados.get("regra", &""))
+		var extremos: Array = conexao.dados.setores
+		var montados := _setores.has(extremos[0]) and _setores.has(extremos[1])
 		for ligacao: NavigationLink2D in conexao.ligacoes:
-			ligacao.enabled = aberta
+			ligacao.enabled = aberta and montados
 		if conexao.get("barreira"):
 			conexao.barreira.collision_layer = 0 if aberta else 1
 		if conexao.get("marca"):
@@ -161,15 +166,18 @@ func _retangulo_visivel(camera: Camera2D, centro: Vector2) -> Rect2:
 
 
 func _prioridade(vista: Rect2, posicao: Vector2) -> Array[StringName]:
-	var ids: Array[StringName] = []
-	for id: StringName in Mapa.SETORES:
-		var limites: Rect2 = Mapa.SETORES[id].limites
-		if limites.intersects(vista) or limites.has_point(posicao):
-			ids.append(id)
+	var ids := _indice.consultar(vista)
+	var atual := Mapa.setor_em(posicao)
+	if atual != &"" and atual not in ids:
+		ids.append(atual)
 	ids.sort_custom(func(a: StringName, b: StringName) -> bool:
 		var aa: Rect2 = Mapa.SETORES[a].limites
 		var bb: Rect2 = Mapa.SETORES[b].limites
-		return _distancia_quadrada(aa, posicao) < _distancia_quadrada(bb, posicao))
+		var da := _distancia_quadrada(aa, posicao)
+		var db := _distancia_quadrada(bb, posicao)
+		if da == db:
+			return Mapa.SETORES.keys().find(a) < Mapa.SETORES.keys().find(b)
+		return da < db)
 	return ids
 
 
@@ -181,7 +189,7 @@ func _preparar(id: StringName) -> bool:
 	var caminho: String = Mapa.SETORES[id].get("cena", "")
 	if caminho.is_empty() or _cenas_em_cache.has(id) or ResourceLoader.has_cached(caminho):
 		_montar_imediatamente(id)
-		return true
+		return _setores.has(id)
 	if not _solicitados.has(id):
 		if ResourceLoader.load_threaded_request(caminho, "PackedScene") == OK:
 			_solicitados[id] = true
@@ -189,7 +197,11 @@ func _preparar(id: StringName) -> bool:
 	match ResourceLoader.load_threaded_get_status(caminho):
 		ResourceLoader.THREAD_LOAD_LOADED:
 			_solicitados.erase(id)
-			_montar(id, _guardar_cena(id, ResourceLoader.load_threaded_get(caminho) as PackedScene))
+			var cena := ResourceLoader.load_threaded_get(caminho) as PackedScene
+			if cena == null:
+				push_error("Cena inválida no setor %s" % id)
+				return false
+			_montar(id, _guardar_cena(id, cena))
 			return true
 		ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			_solicitados.erase(id)
@@ -206,6 +218,9 @@ func _montar_imediatamente(id: StringName) -> void:
 		cena = ResourceLoader.load_threaded_get(caminho) as PackedScene
 	elif not cena and not caminho.is_empty():
 		cena = load(caminho) as PackedScene
+	if cena == null and not caminho.is_empty():
+		push_error("Não foi possível montar setor %s" % id)
+		return
 	_montar(id, _guardar_cena(id, cena))
 
 
@@ -258,6 +273,7 @@ func _montar(id: StringName, cena: PackedScene) -> void:
 	_setores[id] = {"raiz": raiz, "atores": atores}
 	add_child(raiz)
 	_atores.add_child(atores)
+	atualizar_passagens()
 	setor_montado.emit(id)
 
 
@@ -265,6 +281,7 @@ func _desmontar(id: StringName) -> void:
 	setor_desmontando.emit(id)
 	var setor: Dictionary = _setores[id]
 	_setores.erase(id)
+	atualizar_passagens()
 	_atores.remove_child(setor.atores)
 	remove_child(setor.raiz)
 	setor.atores.queue_free()
@@ -373,6 +390,7 @@ func _criar_conexao(passagem: Dictionary) -> void:
 
 func _adicionar_ligacao(ponto: Vector2, eixo: Vector2, alcance: float) -> NavigationLink2D:
 	var ligacao := NavigationLink2D.new()
+	ligacao.enabled = false
 	ligacao.start_position = ponto - eixo * alcance
 	ligacao.end_position = ponto + eixo * alcance
 	add_child(ligacao)
@@ -398,3 +416,15 @@ func _liberada(regra: StringName) -> bool:
 		&"abrigo":
 			return Progresso.portao_margem_aberto
 	return true
+
+
+# Interface de diagnóstico sem alterar HUD ou cenas existentes.
+func diagnostico() -> Dictionary:
+	return {
+		"setores": _setores.keys(),
+		"solicitados": _solicitados.keys(),
+		"cache": _cenas_em_cache.keys(),
+		"terreno": _terreno.diagnostico(),
+		"fps": Engine.get_frames_per_second(),
+		"memoria_estatica": Performance.get_monitor(Performance.MEMORY_STATIC),
+	}

@@ -17,6 +17,7 @@ const TRILHA_ORIGEM := Vector2(1536, 1536)
 const MARGEM_ORIGEM := Vector2(2304, 768)
 const MARGEM_TAMANHO := Vector2(1184, 768)
 const RIO_DA_MARGEM := Rect2(514, 0, 138, MARGEM_TAMANHO.y)
+const CURSOS_DE_AGUA := [Rect2(MARGEM_ORIGEM + RIO_DA_MARGEM.position, RIO_DA_MARGEM.size)]
 const VARANDA := Vector2(768, 696)
 const CRUZ := Vector2(768, 1290)
 

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const MAPA := preload("res://scripts/mapa_exterior.gd")
+const Infra := preload("res://scripts/infraestrutura_mapa.gd")
 const Calcamento := preload("res://scripts/calcamento_exterior.gd")
 const CALCAMENTO_DA_PROPRIEDADE := preload("res://assets/sprites/environments/mundo/calcamento.png")
 const ATLAS := preload("res://assets/sprites/environments/mundo/tiles-vales.png")
@@ -11,11 +12,10 @@ const ARBUSTOS := [
 ]
 const BOSQUE := preload("res://assets/sprites/environments/mundo/bosque.png")
 const ROCHAS := preload("res://assets/sprites/environments/mundo/rochas.png")
-const TILE := 32
-const PAGINA := 256
-const MARGEM_VISUAL := 256.0
+const TILE := Infra.TILE
+const PAGINA := Infra.PAGINA
+const MARGEM_VISUAL := Infra.MARGEM_VISUAL
 const PASSO_VEGETACAO := 64
-const CAMPO_DO_RIO := Rect2(MAPA.MARGEM_ORIGEM + MAPA.RIO_DA_MARGEM.position, MAPA.RIO_DA_MARGEM.size)
 const CANTOS := [Vector2.ZERO, Vector2(TILE, 0), Vector2(TILE, TILE), Vector2(0, TILE)]
 const TERRA := 1
 const AGUA := 9
@@ -181,10 +181,7 @@ func _pintar_tile(celula: Vector2i, trechos: Array[Dictionary]) -> void:
 
 
 func _distancia_da_agua(ponto: Vector2) -> float:
-	var curva := sin(ponto.y * 0.021) * 5.0 + sin(ponto.y * 0.043) * 3.0
-	var lateral := absf(ponto.x - CAMPO_DO_RIO.get_center().x - curva) - CAMPO_DO_RIO.size.x * 0.5
-	var comprimento := absf(ponto.y - CAMPO_DO_RIO.get_center().y) - CAMPO_DO_RIO.size.y * 0.5
-	return maxf(lateral, comprimento)
+	return Infra.distancia_agua(ponto, MAPA.CURSOS_DE_AGUA)
 
 
 func _distancia_do_caminho(ponto: Vector2, trecho: Dictionary) -> float:
@@ -257,3 +254,7 @@ func _camada_de_tiles(pai: Node2D, nome: String) -> TileMapLayer:
 	camada.tile_set = _tiles
 	pai.add_child(camada)
 	return camada
+
+
+func diagnostico() -> Dictionary:
+	return {"paginas": _paginas.size(), "janela": _janela, "tile": TILE, "pagina": PAGINA}

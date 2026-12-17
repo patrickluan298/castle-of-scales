@@ -153,6 +153,9 @@ func _simular_save_antigo(versao: int) -> void:
 	assert(arquivo.load(_progresso.ARQUIVO) == OK)
 	assert(arquivo.get_value("partida", "versao") == _progresso.VERSAO)
 	arquivo.set_value("partida", "versao", versao)
+	if versao < 9:
+		for chave: String in _progresso.CAMPOS_V9:
+			arquivo.erase_section_key("partida", chave)
 	if versao < 8:
 		for chave: String in _progresso.CAMPOS_V8:
 			arquivo.erase_section_key("partida", chave)

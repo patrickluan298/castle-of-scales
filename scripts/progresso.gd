@@ -12,6 +12,7 @@ const Relogio := preload("res://scripts/relogio_do_mundo.gd")
 const Inventario := preload("res://scripts/inventario.gd")
 
 const Mapa := preload("res://scripts/mapa_exterior.gd")
+const Infra := preload("res://scripts/infraestrutura_mapa.gd")
 const MUNDO := "res://scenes/mundo_exterior.tscn"
 
 const CENAS := {
@@ -29,7 +30,8 @@ const XP_TRILHA := 60
 const CURA_INFUSAO := 35
 const DOSES_DO_ESTOJO := 2
 const BRASA_SEGUINDO := -1
-const VERSAO := 8
+const VERSAO := 9
+const CAMPOS_V9 := {"estados_do_mundo": {}}
 const CAMPOS_V8 := {"posicao_exterior": Vector2.ZERO, "sentinela": {}}
 const CAMPOS_V2 := {"vida": Player.MAX_HEALTH, "desvio_descoberto": false}
 const CAMPOS_V4 := {
@@ -77,6 +79,8 @@ var _bau_quintal_aberto := false
 var _recompensas := PackedStringArray()
 var _posicao_salva := Vector2.ZERO
 var _sentinela_salva: Dictionary = {}
+var _estados_do_mundo: Dictionary = {}
+var _estados_salvos: Dictionary = {}
 var _hora_salva := Relogio.HORA_INICIAL
 var _tempo_desde_salvamento := 0.0
 var _app_pausado := false
@@ -98,6 +102,8 @@ func _ready() -> void:
 		ponto = dados["ponto"] as Ponto
 		posicao_exterior = dados["posicao_exterior"]
 		sentinela = dados["sentinela"]
+		_estados_do_mundo = dados["estados_do_mundo"].duplicate(true)
+		_estados_salvos = _estados_do_mundo.duplicate(true)
 		_posicao_salva = posicao_exterior
 		_sentinela_salva = sentinela.duplicate()
 		xp_total = dados["xp_total"]
@@ -148,7 +154,7 @@ func avancar_relogio(delta: float) -> void:
 
 func _salvar_relogio() -> void:
 	if is_node_ready() and (relogio.segundos != _hora_salva or posicao_exterior != _posicao_salva \
-		or sentinela != _sentinela_salva or salvamento_pendente):
+		or sentinela != _sentinela_salva or _estados_do_mundo != _estados_salvos or salvamento_pendente):
 		salvar(false)
 
 
@@ -382,6 +388,7 @@ func salvar(mostrar_confirmacao := true) -> bool:
 		_hora_salva = relogio.segundos
 		_posicao_salva = posicao_exterior
 		_sentinela_salva = sentinela.duplicate()
+		_estados_salvos = _estados_do_mundo.duplicate(true)
 		_tempo_desde_salvamento = 0.0
 	salvamento_atualizado.emit(mostrar_confirmacao)
 	return erro == OK
@@ -395,6 +402,7 @@ func _dados_da_partida() -> Dictionary:
 		"ponto": ponto,
 		"posicao_exterior": posicao_exterior,
 		"sentinela": sentinela,
+		"estados_do_mundo": _estados_do_mundo,
 		"xp_total": xp_total,
 		"inventario": _inventario,
 		"bau_casa": _bau_casa,
@@ -424,6 +432,9 @@ func _ler_partida(caminho: String) -> Dictionary:
 		return {}
 	var dados := _dados_da_partida()
 	for chave: String in dados:
+		if versao < 9 and chave in CAMPOS_V9:
+			dados[chave] = {}
+			continue
 		if versao < 8 and chave in CAMPOS_V8:
 			dados[chave] = CAMPOS_V8[chave]
 			continue
@@ -502,6 +513,8 @@ func _ler_partida(caminho: String) -> Dictionary:
 		dados["posicao_exterior"] = Mapa.posicao_antiga(dados["area"], dados["ponto"])
 		if dados["brasa_area_espera"] != BRASA_SEGUINDO:
 			dados["brasa_posicao_espera"] += Mapa.origem_antiga(dados["brasa_area_espera"])
+	if not Infra.estado_valido(dados["estados_do_mundo"]):
+		return {}
 	if not dados["posicao_exterior"].is_finite():
 		return {}
 	var estado_da_sentinela: Dictionary = dados["sentinela"]
@@ -558,3 +571,20 @@ func _gravar_partida() -> Error:
 		if erro != OK:
 			return erro
 	return DirAccess.rename_absolute(TEMPORARIO, ARQUIVO)
+
+
+# API para futuros baús, recursos e inimigos; estados antigos continuam separados.
+func estado_do_objeto(andar: int, setor: StringName, objeto: StringName) -> Dictionary:
+	var chave := Infra.id_estado(andar, setor, objeto)
+	var estado: Dictionary = _estados_do_mundo.get(chave, {})
+	return estado.duplicate(true)
+
+
+func registrar_estado_do_objeto(andar: int, setor: StringName, objeto: StringName, estado: Dictionary, persistir := true) -> bool:
+	var chave := Infra.id_estado(andar, setor, objeto)
+	if chave.is_empty() or not Infra.estado_valido({chave: estado}):
+		return false
+	_estados_do_mundo[chave] = estado.duplicate(true)
+	if persistir:
+		return salvar(false)
+	return true

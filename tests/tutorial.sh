@@ -141,3 +141,14 @@ auditoria=$(CASTLE_TEST_DATA_HOME="$XDG_DATA_HOME" godot --headless --path "$pro
 }
 printf '%s\n' "$auditoria"
 [[ "$auditoria" == *"PASS colisoes"* && "$auditoria" != *'SCRIPT ERROR:'* && "$auditoria" != *'ERROR:'* ]]
+
+# Infraestrutura e migração do formato 8 para 9, isoladas dos demais saves.
+mkdir "$dados/infraestrutura"
+export XDG_DATA_HOME="$dados/infraestrutura"
+infra=$(CASTLE_TEST_DATA_HOME="$XDG_DATA_HOME" godot --headless --path "$projeto" \
+  --fixed-fps 60 --quit-after 1800 --script res://tests/infraestrutura_mapa.gd 2>&1) || {
+  printf '%s\n' "$infra" >&2
+  exit 1
+}
+printf '%s\n' "$infra"
+[[ "$infra" == *"PASS infraestrutura_mapa"* && "$infra" != *'SCRIPT ERROR:'* && "$infra" != *'ERROR:'* ]]
