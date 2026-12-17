@@ -15,7 +15,7 @@ Coordenadas globais em pixels Godot: +X leste, +Y sul. Base de 32 px por tile e 
 Nota: cruzamento em (768,1290); saída do quintal em (768,1024). Preservar as nove passagens, incluindo regras treino, sentinela e abrigo. Não abrir atalhos que contornem progressão.
 
 ## Reserva conceitual para expansão (não implementada)
-Retângulos predominantemente alinhados em 256 px (entrada inicia na divisa existente de 2368), sem sobrepor setores atuais. Revisados conceitualmente com as 11 referências; sujeitos a aprovação e testes.
+Retângulos predominantemente alinhados em 256 px (entrada inicia na divisa existente de 2368), sem sobrepor setores atuais. Revisados com as 11 referências e aprovados conceitualmente pelo responsável em 17/12/2026. Escala confirmada pelo responsável; testes independentes continuam pendentes.
 | Setor candidato | X inicial–final | Y inicial–final | Conexão proposta |
 |---|---|---|---|
 | entrada da floresta | 0–1536 | 2368–3072 | pinhal, ponto (768,2368) |
@@ -27,7 +27,7 @@ Retângulos predominantemente alinhados em 256 px (entrada inicia na divisa exis
 | pântano opcional | -1024–0 | 5120–6144 | ruínas e floresta profunda |
 | montanhas | 0–1536 | 6144–7168 | floresta profunda |
 
-A reserva inicial tem 1536 px de largura no eixo principal; é orçamento de level design, não medida aprovada. O Y=2368 já é divisa existente e não precisa ser deslocado. Manter passagens comuns entre regiões adjacentes e desenhar polígonos de caminhada; retângulos são limites técnicos, não paredes visuais. Rota alternativa Margem Leste → floresta somente após avaliar topologia e regras atuais.
+A reserva inicial tem 1536 px de largura no eixo principal; é reserva conceitual aprovada, com medidas finais de level design ajustáveis. O Y=2368 já é divisa existente e não precisa ser deslocado. Manter passagens comuns entre regiões adjacentes e desenhar polígonos de caminhada; retângulos são limites técnicos, não paredes visuais. Rota alternativa Margem Leste → floresta somente após avaliar topologia e regras atuais.
 
 ```mermaid
 graph TD

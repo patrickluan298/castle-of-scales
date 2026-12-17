@@ -11,4 +11,4 @@ Base auditada: cb043cbca95618558afa1b4e8350d2772db92e51 (origin/desenvolvimento)
 
 - [Catálogo visual das 11 referências fornecidas](06-catalogo-visual.md)
 
-As 11 imagens enviadas pelo usuário foram analisadas e catalogadas; a pasta local não foi acessada, portanto a cobertura se refere aos anexos. Os mapas continuam propostas para aprovação e validação em jogo. Licenças não verificadas; nenhum original foi publicado. Nenhum teste de execução foi realizado.
+As 11 imagens enviadas pelo usuário foram analisadas e catalogadas; o responsável pelo projeto confirmou que correspondem à totalidade da pasta local. Em 17/12/2026, confirmou a escala em Godot e aprovou a organização geográfica proposta. A confirmação é do responsável, não resultado de teste executado pelo assistente. As referências específicas das Cavernas de Cristal serão definidas posteriormente, sem bloquear a infraestrutura ou a expansão inicial. Licenças não verificadas; nenhum original foi publicado. Nenhum teste de execução foi realizado.

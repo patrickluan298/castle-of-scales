@@ -1,6 +1,6 @@
 # Catálogo visual das referências fornecidas
 
-11/11 anexos analisados visualmente e identificados por nome, dimensões e SHA-256 dos bytes recebidos. Não é possível confirmar se a pasta local contém outros arquivos. Todas as referências são aprovadas para planejamento conceitual, não para inclusão direta de pixels no jogo. Licenças não verificadas; não copiar imagens, marcas, grades ou sprites nem publicar originais no GitHub. Criar arte original compatível com o jogo. Perspectivas frontais não são layouts jogáveis.
+11/11 anexos analisados visualmente e identificados por nome, dimensões e SHA-256 dos bytes recebidos. Em 17/12/2026, o responsável confirmou que os 11 anexos representam todos os arquivos da pasta local. Todas as referências são aprovadas para planejamento conceitual, não para inclusão direta de pixels no jogo. Licenças não verificadas; não copiar imagens, marcas, grades ou sprites nem publicar originais no GitHub. Criar arte original compatível com o jogo. Perspectivas frontais não são layouts jogáveis.
 
 ## REF-001
 - Arquivo: `1ed823d087f52a3e744ae1ef0184e81d.jpg`
@@ -69,4 +69,4 @@
 - Análise e adaptação: Mapa superior com grade, paredão rochoso, boca de caverna no alto à direita, trilha bifurcada, vegetação e rochas. Base de composição para montanhas/entrada; recriar paredão modular e portal com colisão e chegada segura. Marca AFILINKOV.COM visível.
 
 ## Cobertura e lacunas
-Há referências fortes para floresta, água, ruínas construídas e entrada de caverna. Não há referência direta para minas, cristais, câmaras naturais profundas, abismos, arena de chefe ou criaturas. Esses elementos permanecem propostas originais pendentes de direção artística. Não inferir interior natural a partir do corredor construído. Validar escala em jogo e licença antes de qualquer reutilização direta.
+Há referências fortes para floresta, água, ruínas construídas e entrada de caverna. Não há referência direta para minas, cristais, câmaras naturais profundas, abismos, arena de chefe ou criaturas. Esses elementos permanecem propostas originais pendentes de direção artística. O responsável definirá as referências específicas das Cavernas de Cristal posteriormente; isso não bloqueia a expansão inicial. Não inferir interior natural a partir do corredor construído. Validar escala em jogo e licença antes de qualquer reutilização direta.

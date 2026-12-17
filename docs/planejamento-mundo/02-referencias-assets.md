@@ -1,7 +1,7 @@
 # Referências e catálogo (PLN-002–005, PLN-012–013)
 
 ## Origem e limitação
-11 imagens fornecidas pelo usuário foram analisadas; ver [catálogo visual](06-catalogo-visual.md) para metadados, classificação e decisões individuais. Pasta local não acessada; cobertura limitada aos anexos. Recursos do repositório abaixo identificados por nomes e código, sem inspeção visual completa. Licenças das referências não verificadas: inspiração apenas.
+11 imagens fornecidas pelo usuário foram analisadas; ver [catálogo visual](06-catalogo-visual.md) para metadados, classificação e decisões individuais. Pasta local não acessada diretamente; responsável confirmou que os anexos representam sua totalidade em 17/12/2026. Referências específicas das Cavernas de Cristal serão definidas posteriormente. Recursos do repositório abaixo identificados por nomes e código, sem inspeção visual completa. Licenças das referências não verificadas: inspiração apenas.
 
 ## Recursos existentes
 Raiz: assets/sprites/environments/mundo/. Confirmar aparência, dimensões e transparência antes de reaproveitar.
