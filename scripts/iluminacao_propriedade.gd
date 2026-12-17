@@ -1,6 +1,7 @@
 extends Node2D
 
 const Relogio := preload("res://scripts/relogio_do_mundo.gd")
+const Fonte := preload("res://scripts/fonte_luminosa.gd")
 
 # Posições das lâmpadas na arte existente, em coordenadas da propriedade.
 const LANTERNAS := [
@@ -14,18 +15,10 @@ var _textura: GradientTexture2D
 
 
 func _ready() -> void:
-	var gradiente := Gradient.new()
-	gradiente.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
-	gradiente.colors = PackedColorArray([Color(1, 0.82, 0.48, 0.85), Color(1, 0.62, 0.22, 0.42), Color(1, 0.48, 0.1, 0)])
-	_textura = GradientTexture2D.new()
-	_textura.gradient = gradiente
-	_textura.width = 160
-	_textura.height = 160
-	_textura.fill = GradientTexture2D.FILL_RADIAL
-	_textura.fill_from = Vector2(0.5, 0.5)
-	_textura.fill_to = Vector2(1, 0.5)
+	_textura = Fonte.textura_radial()
 	for ponto: Vector2 in LANTERNAS:
-		var luz := PointLight2D.new()
+		var luz := Fonte.new()
+		luz.somente_noite = true
 		luz.position = ponto
 		luz.texture = _textura
 		luz.energy = 0.0
@@ -43,5 +36,4 @@ static func intensidade(segundos: int) -> float:
 func atualizar(segundos: int) -> void:
 	var energia := intensidade(segundos)
 	for luz: PointLight2D in _luzes:
-		luz.enabled = energia > 0.001
-		luz.energy = energia * 0.65
+		luz.atualizar(energia)

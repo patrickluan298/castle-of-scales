@@ -24,6 +24,8 @@ var _falhas: Dictionary = {}
 var _repetir_em: Dictionary = {}
 var _painel: Label
 var _tempo_debug := 0.0
+var _tempo_estado := 0.0
+var _posicao_debug := Vector2.ZERO
 var _cenas_em_cache := {Mapa.QUINTAL: PROPRIEDADE}
 var _terreno := Terreno.new()
 var _atores: Node2D
@@ -74,6 +76,7 @@ func preparar_posicao(posicao: Vector2, camera: Camera2D) -> void:
 func atualizar(
 	camera: Camera2D, posicao: Vector2, velocidade: Vector2, retidos: Array[Vector2], seguidor: Vector2
 ) -> void:
+	_posicao_debug = posicao
 	var vista := _retangulo_visivel(camera, camera.get_screen_center_position())
 	_terreno.atualizar(vista)
 	var perto_de_kiro := Rect2(posicao - Vector2.ONE * 112.0, Vector2.ONE * 224.0)
@@ -462,6 +465,7 @@ func _registrar_falha(id: StringName) -> void:
 # Entidades novas optam pelo contrato, sem duplicar os saves legados.
 func _persistir_setor(id: StringName, restaurar: bool) -> void:
 	var setor: Dictionary = _setores[id]
+	var vistos: Dictionary = {}
 	for raiz: Node in [setor.raiz, setor.atores]:
 		for objeto: Node in raiz.find_children("*", "", true, false):
 			if not objeto.has_method("id_persistente"):
@@ -469,12 +473,17 @@ func _persistir_setor(id: StringName, restaurar: bool) -> void:
 			var chave := StringName(objeto.call("id_persistente"))
 			if chave.is_empty():
 				continue
+			if vistos.has(chave):
+				continue
+			vistos[chave] = true
 			if restaurar and objeto.has_method("restaurar_estado"):
 				var estado: Dictionary = Progresso.estado_do_objeto(0, id, chave)
 				if not estado.is_empty():
 					objeto.call("restaurar_estado", estado)
 			elif not restaurar and objeto.has_method("estado_para_salvar"):
-				Progresso.registrar_estado_do_objeto(0, id, chave, objeto.call("estado_para_salvar"), false)
+				var estado: Variant = objeto.call("estado_para_salvar")
+				if estado is Dictionary:
+					Progresso.registrar_estado_do_objeto(0, id, chave, estado, false)
 
 
 func _criar_debug() -> void:
@@ -499,6 +508,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_tempo_estado += delta
+	if _tempo_estado >= 1.0:
+		_tempo_estado = 0.0
+		for id: StringName in _setores.keys():
+			_persistir_setor(id, false)
 	if not is_instance_valid(_painel) or not _painel.visible:
 		return
 	_tempo_debug += delta
@@ -506,6 +520,6 @@ func _process(delta: float) -> void:
 		return
 	_tempo_debug = 0.0
 	var d := diagnostico()
-	_painel.text = "WORLD DEBUG | FPS %d\nSetores: %s\nPedidos: %s\nCache: %d | páginas: %d\nMemória: %.1f MiB\nFalhas: %s" % [
-		d.fps, str(d.setores), str(d.solicitados), d.cache.size(), d.terreno.paginas,
+	_painel.text = "WORLD DEBUG | FPS %d\nPosição: %s | andar 0\nSetores: %s\nPedidos: %s\nCache: %d | páginas: %d\nMemória: %.1f MiB\nFalhas: %s" % [
+		d.fps, str(_posicao_debug.round()), str(d.setores), str(d.solicitados), d.cache.size(), d.terreno.paginas,
 		float(d.memoria_estatica) / 1048576.0, str(d.falhas)]
