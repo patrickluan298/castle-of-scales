@@ -132,3 +132,30 @@ static func _valor_valido(valor: Variant, profundidade: int) -> bool:
 					return false
 			return true
 	return false
+
+
+# Mistura espacial contínua; somente setores efetivamente ativos participam.
+static func ambiente_em(ponto: Vector2, setores: Dictionary, andar := 0) -> Dictionary:
+	var base := perfil(&"caverna" if andar < 0 else &"vale")
+	var total := 0.0
+	var soma_luz := Color(0, 0, 0, 0)
+	var mistura := 0.0
+	var chuva := 0.0
+	var vegetacao := 0.0
+	for dados: Dictionary in setores.values():
+		if int(dados.get("andar", 0)) != andar:
+			continue
+		var limites: Rect2 = dados.limites
+		var distancia := ponto.distance_to(ponto.clamp(limites.position, limites.end))
+		var peso := 1.0 - smoothstep(0.0, 160.0, distancia)
+		if peso <= 0.0:
+			continue
+		var atual := perfil(dados.get("bioma", &"caverna" if andar < 0 else &"vale"))
+		soma_luz += atual.luz * peso
+		mistura += atual.mistura * peso
+		chuva += atual.chuva * peso
+		vegetacao += atual.vegetacao * peso
+		total += peso
+	if total <= 0.0:
+		return base
+	return {"luz": soma_luz / total, "mistura": mistura / total, "chuva": chuva / total, "vegetacao": vegetacao / total}

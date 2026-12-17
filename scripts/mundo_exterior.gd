@@ -20,6 +20,10 @@ const LIMITE_CENAS_EM_CACHE := 4
 var _indice := Infra.new()
 var _setores: Dictionary = {}
 var _solicitados: Dictionary = {}
+var _falhas: Dictionary = {}
+var _repetir_em: Dictionary = {}
+var _painel: Label
+var _tempo_debug := 0.0
 var _cenas_em_cache := {Mapa.QUINTAL: PROPRIEDADE}
 var _terreno := Terreno.new()
 var _atores: Node2D
@@ -39,6 +43,7 @@ func iniciar(atores: Node2D, posicao: Vector2, camera: Camera2D) -> void:
 	_viewport.snap_2d_vertices_to_pixel = false
 	_viewport.snap_2d_transforms_to_pixel = true
 	_terreno.iniciar(self, atores)
+	_criar_debug()
 	var limites: Rect2 = Mapa.SETORES[Mapa.QUINTAL].limites
 	for setor: Dictionary in Mapa.SETORES.values():
 		limites = limites.merge(setor.limites)
@@ -135,7 +140,7 @@ func atualizar_passagens() -> void:
 		for ligacao: NavigationLink2D in conexao.ligacoes:
 			ligacao.enabled = aberta and montados
 		if conexao.get("barreira"):
-			conexao.barreira.collision_layer = 0 if aberta else 1
+			conexao.barreira.collision_layer = 0 if aberta and montados else 1
 		if conexao.get("marca"):
 			conexao.marca.visible = not aberta
 
@@ -144,12 +149,16 @@ func aviso_em(ponto: Vector2) -> String:
 	for conexao: Dictionary in _conexoes:
 		var regra: StringName = conexao.dados.get("regra", &"")
 		if _liberada(regra):
-			continue
+			var extremos: Array = conexao.dados.setores
+			if _setores.has(extremos[0]) and _setores.has(extremos[1]):
+				continue
 		var a: Vector2 = conexao.inicio
 		var b: Vector2 = conexao.fim
 		var na_divisa := Geometry2D.get_closest_point_to_segment(ponto, a, b)
 		if ponto.distance_squared_to(na_divisa) > 88.0 * 88.0:
 			continue
+		if _liberada(regra):
+			return "Aguarde o carregamento da região"
 		match regra:
 			&"treino":
 				return "Conclua o treino para seguir pela trilha"
@@ -186,6 +195,8 @@ func _distancia_quadrada(limites: Rect2, ponto: Vector2) -> float:
 
 
 func _preparar(id: StringName) -> bool:
+	if Time.get_ticks_msec() < int(_repetir_em.get(id, 0)):
+		return false
 	var caminho: String = Mapa.SETORES[id].get("cena", "")
 	if caminho.is_empty() or _cenas_em_cache.has(id) or ResourceLoader.has_cached(caminho):
 		_montar_imediatamente(id)
@@ -193,24 +204,26 @@ func _preparar(id: StringName) -> bool:
 	if not _solicitados.has(id):
 		if ResourceLoader.load_threaded_request(caminho, "PackedScene") == OK:
 			_solicitados[id] = true
+		else:
+			_registrar_falha(id)
 		return false
 	match ResourceLoader.load_threaded_get_status(caminho):
 		ResourceLoader.THREAD_LOAD_LOADED:
 			_solicitados.erase(id)
 			var cena := ResourceLoader.load_threaded_get(caminho) as PackedScene
 			if cena == null:
-				push_error("Cena inválida no setor %s" % id)
+				_registrar_falha(id)
 				return false
 			_montar(id, _guardar_cena(id, cena))
-			return true
+			return _setores.has(id)
 		ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			_solicitados.erase(id)
-			push_error("Falha ao carregar setor %s" % id)
+			_registrar_falha(id)
 	return false
 
 
 func _montar_imediatamente(id: StringName) -> void:
-	if _setores.has(id):
+	if _setores.has(id) or Time.get_ticks_msec() < int(_repetir_em.get(id, 0)):
 		return
 	var caminho: String = Mapa.SETORES[id].get("cena", "")
 	var cena: PackedScene = _cenas_em_cache.get(id)
@@ -219,7 +232,7 @@ func _montar_imediatamente(id: StringName) -> void:
 	elif not cena and not caminho.is_empty():
 		cena = load(caminho) as PackedScene
 	if cena == null and not caminho.is_empty():
-		push_error("Não foi possível montar setor %s" % id)
+		_registrar_falha(id)
 		return
 	_montar(id, _guardar_cena(id, cena))
 
@@ -240,6 +253,10 @@ func _guardar_cena(id: StringName, cena: PackedScene) -> PackedScene:
 func _montar(id: StringName, cena: PackedScene) -> void:
 	var limites: Rect2 = Mapa.SETORES[id].limites
 	var raiz := Node2D.new() if cena == null else cena.instantiate() as Node2D
+	if raiz == null:
+		_registrar_falha(id)
+		return
+	_repetir_em.erase(id)
 	raiz.name = id
 	raiz.position = limites.position
 	raiz.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -273,11 +290,13 @@ func _montar(id: StringName, cena: PackedScene) -> void:
 	_setores[id] = {"raiz": raiz, "atores": atores}
 	add_child(raiz)
 	_atores.add_child(atores)
+	_persistir_setor(id, true)
 	atualizar_passagens()
 	setor_montado.emit(id)
 
 
 func _desmontar(id: StringName) -> void:
+	_persistir_setor(id, false)
 	setor_desmontando.emit(id)
 	var setor: Dictionary = _setores[id]
 	_setores.erase(id)
@@ -367,7 +386,8 @@ func _criar_conexao(passagem: Dictionary) -> void:
 		"inicio": origem + tangente * faixa.x,
 		"fim": origem + tangente * faixa.y,
 	}
-	if passagem.has("regra"):
+	# Toda passagem tem barreira física enquanto um extremo não está montado.
+	if true:
 		var barreira := StaticBody2D.new()
 		barreira.collision_mask = 0
 		barreira.position = origem + tangente * ((faixa.x + faixa.y) * 0.5)
@@ -375,7 +395,7 @@ func _criar_conexao(passagem: Dictionary) -> void:
 		var tamanho := tangente * (faixa.y - faixa.x + 4.0) + eixo * 26.0
 		_adicionar_forma(barreira, -tamanho * 0.5, tamanho)
 		conexao.barreira = barreira
-		if passagem.raio > 0.0:
+		if passagem.has("regra") and passagem.raio > 0.0:
 			var marca := Sprite2D.new()
 			marca.position = ponto
 			marca.texture = PORTEIRA
@@ -425,6 +445,67 @@ func diagnostico() -> Dictionary:
 		"solicitados": _solicitados.keys(),
 		"cache": _cenas_em_cache.keys(),
 		"terreno": _terreno.diagnostico(),
+		"falhas": _falhas.duplicate(),
 		"fps": Engine.get_frames_per_second(),
 		"memoria_estatica": Performance.get_monitor(Performance.MEMORY_STATIC),
 	}
+
+
+func _registrar_falha(id: StringName) -> void:
+	var tentativas := int(_falhas.get(id, 0)) + 1
+	_falhas[id] = tentativas
+	_repetir_em[id] = Time.get_ticks_msec() + mini(8000, 250 * (1 << mini(tentativas, 5)))
+	push_warning("Falha no setor %s; tentativa %d" % [id, tentativas])
+	atualizar_passagens()
+
+
+# Entidades novas optam pelo contrato, sem duplicar os saves legados.
+func _persistir_setor(id: StringName, restaurar: bool) -> void:
+	var setor: Dictionary = _setores[id]
+	for raiz: Node in [setor.raiz, setor.atores]:
+		for objeto: Node in raiz.find_children("*", "", true, false):
+			if not objeto.has_method("id_persistente"):
+				continue
+			var chave := StringName(objeto.call("id_persistente"))
+			if chave.is_empty():
+				continue
+			if restaurar and objeto.has_method("restaurar_estado"):
+				var estado: Dictionary = Progresso.estado_do_objeto(0, id, chave)
+				if not estado.is_empty():
+					objeto.call("restaurar_estado", estado)
+			elif not restaurar and objeto.has_method("estado_para_salvar"):
+				Progresso.registrar_estado_do_objeto(0, id, chave, objeto.call("estado_para_salvar"), false)
+
+
+func _criar_debug() -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 90
+	add_child(camada)
+	_painel = Label.new()
+	_painel.position = Vector2(12, 180)
+	_painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_painel.add_theme_color_override("font_color", Color.WHITE)
+	_painel.add_theme_color_override("font_shadow_color", Color.BLACK)
+	_painel.add_theme_constant_override("shadow_offset_x", 2)
+	_painel.add_theme_constant_override("shadow_offset_y", 2)
+	_painel.hide()
+	camada.add_child(_painel)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3 and is_instance_valid(_painel):
+		_painel.visible = not _painel.visible
+		get_viewport().set_input_as_handled()
+
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(_painel) or not _painel.visible:
+		return
+	_tempo_debug += delta
+	if _tempo_debug < 0.25:
+		return
+	_tempo_debug = 0.0
+	var d := diagnostico()
+	_painel.text = "WORLD DEBUG | FPS %d\nSetores: %s\nPedidos: %s\nCache: %d | páginas: %d\nMemória: %.1f MiB\nFalhas: %s" % [
+		d.fps, str(d.setores), str(d.solicitados), d.cache.size(), d.terreno.paginas,
+		float(d.memoria_estatica) / 1048576.0, str(d.falhas)]

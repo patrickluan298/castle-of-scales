@@ -65,5 +65,10 @@ func _executar() -> void:
 	assert(antigo.save(progresso.ARQUIVO) == OK)
 	var migrado: Dictionary = progresso._ler_partida(progresso.ARQUIVO)
 	assert(not migrado.is_empty() and migrado["estados_do_mundo"].is_empty())
+	var biomas := {&"a": {"limites": Rect2(0, 0, 512, 512), "bioma": &"vale"}, &"b": {"limites": Rect2(512, 0, 512, 512), "bioma": &"floresta"}}
+	assert(is_equal_approx(Infra.ambiente_em(Vector2(256, 256), biomas).vegetacao, 1.0))
+	assert(is_equal_approx(Infra.ambiente_em(Vector2(512, 256), biomas).vegetacao, 1.3))
+	assert(is_equal_approx(Infra.ambiente_em(Vector2(768, 256), biomas).vegetacao, 1.6))
+	assert(Infra.ambiente_em(Vector2.ZERO, biomas, -1).chuva == 0.0)
 	print("PASS infraestrutura_mapa")
 	quit()

@@ -215,6 +215,8 @@ func _espalhar_vegetacao(origem: Vector2i, trechos: Array[Dictionary], baixas: N
 			if clareira > 0.6 or distancia_da_cerca < 24.0:
 				continue
 			var densidade := 0.16 + denso * 0.55 if fora_da_trilha else denso * 0.28
+			var ambiente := Infra.ambiente_em(ponto, MAPA.SETORES)
+			densidade = clampf(densidade * float(ambiente.vegetacao), 0.0, 1.0)
 			if rng.randf() > (0.75 if oeste and fora_da_trilha else densidade):
 				continue
 			var textura: Texture2D = ARBUSTOS[rng.randi_range(0, ARBUSTOS.size() - 1)]

@@ -13,6 +13,7 @@ const Relogio := preload("res://scripts/relogio_do_mundo.gd")
 const Mundo := preload("res://scripts/mundo_exterior.gd")
 const Mapa := preload("res://scripts/mapa_exterior.gd")
 const LuzesPropriedade := preload("res://scripts/iluminacao_propriedade.gd")
+const InfraMapa := preload("res://scripts/infraestrutura_mapa.gd")
 
 enum AcaoRegional { NENHUMA, CHAMAR_BRASA, ILUMINAR_INSCRICAO, ABRIR_PORTAO }
 
@@ -670,8 +671,11 @@ func _atualizar_ambiente() -> void:
 		var luzes := mundo.obter(Mapa.QUINTAL, "IluminacaoDaPropriedade") as LuzesPropriedade
 		if luzes:
 			luzes.atualizar(relogio.segundos_locais(Relogio.Regiao.VALE))
+		var ambiente := InfraMapa.ambiente_em(player.global_position, Mapa.SETORES)
+		intensidade *= float(ambiente.chuva)
 		chuva.ajustar(intensidade)
-		luz_do_mundo.color = relogio.cor_da_luz(Relogio.Regiao.VALE).lerp(Color("#a8bec1"), intensidade * 0.34)
+		var luz_base := relogio.cor_da_luz(Relogio.Regiao.VALE).lerp(Color("#a8bec1"), intensidade * 0.34)
+		luz_do_mundo.color = luz_base.lerp(ambiente.luz, ambiente.mistura)
 		if is_instance_valid(enemy):
 			enemy.rain = chuva_no_vale
 		if margem:
