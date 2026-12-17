@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/boneco_de_treino.gd" id="dummy"]
 [ext_resource type="NavigationPolygon" path="res://scenes/navegacao_quintal.tres" id="navegacao"]
 [ext_resource type="Shader" path="res://scripts/recorte_lenha.gdshader" id="recorte_lenha"]
+[ext_resource type="Script" path="res://scripts/iluminacao_propriedade.gd" id="luzes"]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/environments/mundo/jardim.png" id="jardim"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environments/mundo/cercas.png" id="cercas"]
@@ -580,3 +581,7 @@ shape = SubResource("AlcancePorta")
 
 [node name="ReturnSpawn" type="Marker2D" parent="."]
 position = Vector2(768, 696)
+
+
+[node name="IluminacaoDaPropriedade" type="Node2D" parent="."]
+script = ExtResource("luzes")

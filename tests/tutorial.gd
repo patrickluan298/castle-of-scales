@@ -47,6 +47,8 @@ func _executar() -> void:
 	await physics_frame
 
 	match fase:
+		"propriedade":
+			await _testar_propriedade()
 		"porta":
 			await _testar_portas()
 		"baus":
@@ -1376,3 +1378,47 @@ func _evento_toque(posicao: Vector2, pressionado: bool) -> void:
 	evento.position = posicao
 	evento.pressed = pressionado
 	root.push_input(evento, true)
+
+
+func _testar_propriedade() -> void:
+	assert(current_scene.scene_file_path == CASA)
+	var relogio = _progresso.relogio
+	relogio.segundos = 12 * 3600
+	await _quadros(2)
+	assert(not current_scene.get_node("FogoDaLareira").visible)
+	assert(not current_scene.get_node("LuzDaLareira").enabled)
+	relogio.segundos = 22 * 3600
+	await _quadros(2)
+	assert(current_scene.get_node("FogoDaLareira").visible)
+	assert(current_scene.get_node("LuzDaLareira").enabled)
+	var xp: int = _progresso.xp_total
+	var itens: Array = _progresso.itens_de_kiro().duplicate(true)
+	_progresso.registrar_vida(40)
+	current_scene.player.health = 40
+	current_scene.player.global_position = Vector2(347, 335)
+	await _quadros(2)
+	assert(current_scene._pode_descansar())
+	_acao(KEY_E, 0)
+	await _quadros(2)
+	assert(current_scene.player.health == Kiro.MAX_HEALTH)
+	assert(_progresso.vida == Kiro.MAX_HEALTH)
+	assert(_progresso.xp_total == xp and _progresso.itens_de_kiro() == itens)
+	assert(not current_scene._pode_descansar())
+	current_scene.player.global_position = Vector2(500, 448)
+	await _quadros(2)
+	_acao(KEY_E, 0)
+	await scene_changed
+	await _quadros(2)
+	assert(current_scene.scene_file_path == MUNDO)
+	var luzes: Node = current_scene.mundo.obter(Mapa.QUINTAL, "IluminacaoDaPropriedade")
+	assert(is_instance_valid(luzes))
+	assert(luzes.get_child_count() == 9)
+	for luz: PointLight2D in luzes.get_children():
+		assert(luz.enabled)
+	relogio.segundos = 12 * 3600
+	await _quadros(2)
+	for luz: PointLight2D in luzes.get_children():
+		assert(not luz.enabled)
+	assert(current_scene.mundo.obter(Mapa.QUINTAL, "Actors/OcultacaoCasa") != null)
+	assert(current_scene.mundo.obter(Mapa.QUINTAL, "Actors/Bau") != null)
+	assert(current_scene.mundo.obter(Mapa.QUINTAL, "Actors/Boneco") != null)

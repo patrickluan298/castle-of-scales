@@ -12,6 +12,7 @@ const Margem := preload("res://scripts/margem_leste.gd")
 const Relogio := preload("res://scripts/relogio_do_mundo.gd")
 const Mundo := preload("res://scripts/mundo_exterior.gd")
 const Mapa := preload("res://scripts/mapa_exterior.gd")
+const LuzesPropriedade := preload("res://scripts/iluminacao_propriedade.gd")
 
 enum AcaoRegional { NENHUMA, CHAMAR_BRASA, ILUMINAR_INSCRICAO, ABRIR_PORTAO }
 
@@ -29,6 +30,9 @@ const NOMES_AREAS := {
 @onready var player: Player = $Actors/Protagonista
 @onready var hud: HUD = $Interface/HUD
 @onready var door: Area2D = get_node_or_null("Door")
+@onready var descanso: Area2D = get_node_or_null("Descanso")
+@onready var fogo_lareira: AnimatedSprite2D = get_node_or_null("FogoDaLareira")
+@onready var luz_lareira: PointLight2D = get_node_or_null("LuzDaLareira")
 @onready var return_spawn: Marker2D = get_node_or_null("ReturnSpawn")
 @onready var chest: Chest = get_node_or_null("Actors/Bau")
 @onready var infusion_kit: Area2D = get_node_or_null("InfusionKit")
@@ -252,6 +256,10 @@ func _physics_process(delta: float) -> void:
 				action = "Sair da casa"
 		hint_key = "E"
 		hint = action
+	elif _pode_descansar():
+		action = "Descansar"
+		hint_key = "E"
+		hint = "Recuperar vida na cama"
 	elif regional != AcaoRegional.NENHUMA:
 		match regional:
 			AcaoRegional.CHAMAR_BRASA:
@@ -342,6 +350,14 @@ func _interact() -> void:
 	var regional := _acao_regional()
 	if destination != -1:
 		_change_area(Progresso.CENAS[destination])
+	elif _pode_descansar():
+		var cura := player.MAX_HEALTH - player.health
+		if Progresso.descansar_em_casa():
+			player.health = Progresso.vida
+			hud.show_combat_notice("Descanso · +%d de vida" % cura)
+			_sync_combat()
+		else:
+			hud.show_combat_notice("Não foi possível salvar o descanso")
 	elif regional != AcaoRegional.NENHUMA:
 		_interagir_na_regiao(regional)
 	elif lookout and lookout.overlaps_body(player) and not Progresso.desvio_descoberto:
@@ -354,6 +370,11 @@ func _interact() -> void:
 		infusion_kit.hide()
 		hud.show_combat_notice("+%d poções de cura" % Progresso.DOSES_DO_ESTOJO)
 		_sync_progress()
+
+
+func _pode_descansar() -> bool:
+	return not mundo and area == Progresso.Area.CASA and is_instance_valid(descanso) \
+		and player.health > 0 and player.health < player.MAX_HEALTH and descanso.overlaps_body(player)
 
 
 func _menu_aberto() -> bool:
@@ -646,6 +667,9 @@ func _atualizar_ambiente() -> void:
 	var chuva_no_vale := relogio.intensidade_chuva()
 	var intensidade := chuva_no_vale * _exposicao_a_chuva() if mundo else 0.0
 	if mundo:
+		var luzes := mundo.obter(Mapa.QUINTAL, "IluminacaoDaPropriedade") as LuzesPropriedade
+		if luzes:
+			luzes.atualizar(relogio.segundos_locais(Relogio.Regiao.VALE))
 		chuva.ajustar(intensidade)
 		luz_do_mundo.color = relogio.cor_da_luz(Relogio.Regiao.VALE).lerp(Color("#a8bec1"), intensidade * 0.34)
 		if is_instance_valid(enemy):
@@ -655,6 +679,16 @@ func _atualizar_ambiente() -> void:
 	else:
 		_luz_do_cenario = Color.WHITE.lerp(_luz_do_cenario, 0.43)
 		_paisagem.modulate = _luz_do_cenario
+		var energia := LuzesPropriedade.intensidade(relogio.segundos_locais(Relogio.Regiao.VALE))
+		if fogo_lareira:
+			fogo_lareira.visible = energia > 0.001
+			if fogo_lareira.visible and not fogo_lareira.is_playing():
+				fogo_lareira.play(&"acesa")
+			elif not fogo_lareira.visible and fogo_lareira.is_playing():
+				fogo_lareira.stop()
+		if luz_lareira:
+			luz_lareira.enabled = energia > 0.001
+			luz_lareira.energy = energia * 0.46
 	hud.set_world_clock(
 		relogio.texto_hora(regiao), relogio.NOMES_FASES[relogio.fase(regiao)], intensidade > 0.04, relogio.texto_fuso(regiao)
 	)

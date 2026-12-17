@@ -74,6 +74,9 @@ size = Vector2(40, 40)
 [sub_resource type="RectangleShape2D" id="AlcancePorta"]
 size = Vector2(82, 25)
 
+[sub_resource type="CircleShape2D" id="DescansoRange"]
+radius = 38.0
+
 [sub_resource type="CircleShape2D" id="InfusaoRange"]
 radius = 34.0
 
@@ -106,12 +109,13 @@ scale = Vector2(1.04, 1.04)
 texture_filter = 1
 sprite_frames = ExtResource("fire")
 animation = &"acesa"
-autoplay = "acesa"
+visible = false
 
 [node name="LuzDaLareira" type="PointLight2D" parent="."]
 position = Vector2(763, 230)
 texture = SubResource("Glow")
 energy = 0.46
+enabled = false
 
 [node name="Entrada" type="Camera2D" parent="."]
 position = Vector2(500, 300)
@@ -232,6 +236,15 @@ texture = ExtResource("pocao")
 position = Vector2(6, -9)
 scale = Vector2(0.09, 0.09)
 texture = ExtResource("pocao")
+
+[node name="Descanso" type="Area2D" parent="."]
+position = Vector2(327, 330)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Range" type="CollisionShape2D" parent="Descanso"]
+shape = SubResource("DescansoRange")
 
 [node name="Door" type="Area2D" parent="."]
 position = Vector2(500, 456)

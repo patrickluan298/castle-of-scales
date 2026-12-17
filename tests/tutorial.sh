@@ -28,6 +28,10 @@ executar() {
   [[ "$saida" == *"PASS $fase"* && "$saida" != *'SCRIPT ERROR:'* && "$saida" != *'ERROR:'* ]]
 }
 
+mkdir "$dados/propriedade"
+export XDG_DATA_HOME="$dados/propriedade"
+executar propriedade
+
 export XDG_DATA_HOME="$dados/porta-teclado"
 executar porta
 

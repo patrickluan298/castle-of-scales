@@ -588,3 +588,16 @@ func registrar_estado_do_objeto(andar: int, setor: StringName, objeto: StringNam
 	if persistir:
 		return salvar(false)
 	return true
+
+
+# Descanso voluntário, sem consumir itens e sem avançar o relógio.
+# A etapa inicial permanece intacta: descansar não concede XP nem completa missões.
+func descansar_em_casa() -> bool:
+	if area != Area.CASA or vida >= Player.MAX_HEALTH:
+		return false
+	var anterior := vida
+	vida = Player.MAX_HEALTH
+	if not salvar(false):
+		vida = anterior
+		return false
+	return true
