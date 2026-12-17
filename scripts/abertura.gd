@@ -286,6 +286,11 @@ func _physics_process(delta: float) -> void:
 		action = "Recolher poções de cura"
 		hint_key = "E"
 		hint = action
+	elif mundo and mundo.recurso_proximo(player.global_position):
+		var recurso = mundo.recurso_proximo(player.global_position)
+		action = "Recolher " + Progresso.Inventario.nome(recurso.item)
+		hint_key = "E"
+		hint = action
 	elif mundo and not Mapa.aviso_do_vale(player.global_position).is_empty():
 		hint = Mapa.aviso_do_vale(player.global_position)
 	elif Progresso.etapa in [Progresso.Etapa.EQUIPAR, Progresso.Etapa.TREINAR] \
@@ -373,6 +378,16 @@ func _interact() -> void:
 		infusion_kit.hide()
 		hud.show_combat_notice("+%d poções de cura" % Progresso.DOSES_DO_ESTOJO)
 		_sync_progress()
+	elif mundo:
+		var recurso = mundo.recurso_proximo(player.global_position)
+		if recurso:
+			match recurso.recolher():
+				Progresso.Transferencia.OK:
+					hud.show_combat_notice("+1 " + Progresso.Inventario.nome(recurso.item))
+				Progresso.Transferencia.DESTINO_CHEIO:
+					hud.show_combat_notice("Inventário cheio")
+				Progresso.Transferencia.FALHA_AO_SALVAR:
+					hud.show_combat_notice("Falha ao salvar coleta")
 
 
 func _pode_descansar() -> bool:

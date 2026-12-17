@@ -95,5 +95,18 @@ func _executar() -> void:
 	assert(Mapa.aviso_do_vale(Vector2(768, 696)).is_empty())
 	for passagem: Dictionary in Mapa.PASSAGENS:
 		assert(not &"entrada_floresta" in passagem.setores)
+	var Inv := preload("res://scripts/inventario.gd")
+	var mochila := Inv.criar(10)
+	Inv.adicionar(mochila, 0, "erva")
+	assert(Inv.destino(mochila, "erva") == 0)
+	assert(Inv.valido(mochila, 10))
+	for dados: Dictionary in Mapa.RECURSOS_VALE:
+		assert(Mapa.setor_em(dados.ponto) == dados.setor)
+		assert(Inv.RECURSOS.has(dados.item))
+	progresso.area = progresso.Area.QUINTAL
+	progresso.ponto = progresso.Ponto.ENTRADA
+	assert(progresso.recolher_recurso(Mapa.PINHAL, &"erva_01", "erva") == progresso.Transferencia.OK)
+	assert(progresso.recolher_recurso(Mapa.PINHAL, &"erva_01", "erva") == progresso.Transferencia.INDISPONIVEL)
+	assert(Inv.contar(progresso.itens_de_kiro(), "erva") == 1)
 	print("PASS infraestrutura_mapa")
 	quit()

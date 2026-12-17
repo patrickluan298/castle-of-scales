@@ -1,0 +1,3 @@
+# Complemento do Épico 04
+Cinco tipos de recurso, sete pontos artesanais no cruzamento e pinhal, coleta por interação, ícones geométricos originais em código, pilhas no inventário e baús existentes (10/30 espaços), persistência transacional com rollback em falha e bloqueio de coleta duplicada. Clareira das ervas adicional e exclusão de vegetação junto aos pontos. Sem fabricação de itens, respawn (relógio circular sem dias), novos sons, carroça, acampamento, marco narrativo ou baú escondido. A conexão com a floresta permanece no Épico 06. Não criar outra casa de Kiro.
+Testes de contrato adicionados; não executados. Ambiente sem checkout local e Godot, DNS GitHub falhou. Validação visual e regressão pendentes; não declarar épico concluído.

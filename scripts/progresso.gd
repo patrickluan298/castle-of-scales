@@ -601,3 +601,29 @@ func descansar_em_casa() -> bool:
 		vida = anterior
 		return false
 	return true
+
+# Uma transação grava inventário e marca de coleta juntos. Sem duplicação após reload.
+func recolher_recurso(setor: StringName, id: StringName, item: String) -> Transferencia:
+	if not Inventario.RECURSOS.has(item) or not Mapa.SETORES.has(setor) or Mapa.SETORES[setor].area != area:
+		return Transferencia.INDISPONIVEL
+	var chave := Infra.id_estado(0, setor, id)
+	if chave.is_empty():
+		return Transferencia.INDISPONIVEL
+	var anterior: Dictionary = _estados_do_mundo.get(chave, {})
+	# O relógio atual é circular: sem contador de dias, não há respawn temporal seguro.
+	if anterior.get("colhido", false):
+		return Transferencia.INDISPONIVEL
+	var livre := Inventario.destino(_inventario, item)
+	if livre < 0:
+		return Transferencia.DESTINO_CHEIO
+	var espaco := _inventario[livre].duplicate(true)
+	Inventario.adicionar(_inventario, livre, item)
+	_estados_do_mundo[chave] = {"colhido": true}
+	if salvar(false):
+		return Transferencia.OK
+	_inventario[livre] = espaco
+	if anterior.is_empty():
+		_estados_do_mundo.erase(chave)
+	else:
+		_estados_do_mundo[chave] = anterior
+	return Transferencia.FALHA_AO_SALVAR

@@ -504,13 +504,20 @@ func _draw_inventory() -> void:
 	_panel(_close_button(), Color("#2d3c32"), BORDER)
 	_center_text(_close_button().get_center() + Vector2(0, 6), "Fechar", 17, PAPER, true)
 	draw_line(center + Vector2(-230, -76), center + Vector2(230, -76), BORDER)
-	if not _has_sword and _infusions == 0:
+	var recursos: Array[String] = []
+	for espaco: Dictionary in Progresso.itens_de_kiro():
+		if Inventario.RECURSOS.has(espaco.get("item", "")):
+			recursos.append("%s ×%d" % [Inventario.nome(espaco.item), espaco.quantidade])
+	if not recursos.is_empty():
+		for i in recursos.size():
+			_text(center + Vector2(-225 + (i % 2) * 230, 105 + (i / 2) * 15), recursos[i], 13, PAPER)
+	if not _has_sword and _infusions == 0 and recursos.is_empty():
 		_center_text(center + Vector2(0, 19), "Seu inventário está vazio.", 20, MUTED)
 	if _has_sword:
 		_draw_inventory_sword(center)
 	if _infusions > 0:
 		_draw_inventory_infusion(center)
-	if not _combat_notice.is_empty():
+	if not _combat_notice.is_empty() and recursos.is_empty():
 		_center_text(center + Vector2(0, 137), _combat_notice, 16, PAPER, true)
 
 

@@ -4,6 +4,7 @@ const ESPADA := "espada_treino"
 # Identificador gravado nas partidas existentes.
 const INFUSAO := "infusao_ervas"
 const NOME_POCAO := "Poção de cura"
+const RECURSOS := {"erva": "Erva medicinal", "cogumelo": "Cogumelo", "fruta": "Fruta silvestre", "galho": "Galho", "pedra": "Pedra"}
 const ESPACOS_KIRO := 10
 const ESPACOS_BAU := 30
 
@@ -18,7 +19,7 @@ static func destino(espacos: Array[Dictionary], item: String) -> int:
 	var livre := -1
 	for indice in espacos.size():
 		var espaco := espacos[indice]
-		if item == INFUSAO and espaco.get("item") == item:
+		if item != ESPADA and espaco.get("item") == item:
 			return indice
 		if livre == -1 and espaco.is_empty():
 			livre = indice
@@ -62,6 +63,10 @@ static func valido(espacos: Array, capacidade: int) -> bool:
 		var quantidade: Variant = espaco.get("quantidade")
 		if espaco.size() != 2 or not item is String or not quantidade is int or quantidade < 1:
 			return false
-		if item != INFUSAO and (item != ESPADA or quantidade != 1):
+		if item != INFUSAO and not RECURSOS.has(item) and (item != ESPADA or quantidade != 1):
 			return false
 	return true
+
+
+static func nome(item: String) -> String:
+	return RECURSOS.get(item, NOME_POCAO if item == INFUSAO else "Espada de treino")

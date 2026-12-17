@@ -5,6 +5,7 @@ signal setor_desmontando(id: StringName)
 
 const Mapa := preload("res://scripts/mapa_exterior.gd")
 const Infra := preload("res://scripts/infraestrutura_mapa.gd")
+const RecursoVale := preload("res://scripts/recurso_vale.gd")
 const Terreno := preload("res://scripts/terreno_exterior.gd")
 const PROPRIEDADE := preload("res://scenes/arredores_de_kiro.tscn")
 const PORTEIRA := preload("res://assets/sprites/environments/mundo/porteira.png")
@@ -275,6 +276,15 @@ func _montar(id: StringName, cena: PackedScene) -> void:
 	atores.name = id
 	atores.y_sort_enabled = true
 	atores.position = limites.position
+	for dados: Dictionary in Mapa.RECURSOS_VALE:
+		if dados.setor != id:
+			continue
+		var recurso := RecursoVale.new()
+		recurso.setor = id
+		recurso.identificador = dados.id
+		recurso.item = dados.item
+		recurso.position = dados.ponto - limites.position
+		atores.add_child(recurso)
 	var divisas := _divisas(id, limites)
 	if id == Mapa.CRUZAMENTO or id == Mapa.PINHAL:
 		var trajetos := preload("res://scripts/arte_trilha.gd").new()
@@ -524,3 +534,15 @@ func _process(delta: float) -> void:
 	_painel.text = "WORLD DEBUG | FPS %d\nPosição: %s | andar 0\nSetores: %s\nPedidos: %s\nCache: %d | páginas: %d\nMemória: %.1f MiB\nFalhas: %s" % [
 		d.fps, str(_posicao_debug.round()), str(d.setores), str(d.solicitados), d.cache.size(), d.terreno.paginas,
 		float(d.memoria_estatica) / 1048576.0, str(d.falhas)]
+
+func recurso_proximo(ponto: Vector2) -> Node2D:
+	var melhor: Node2D
+	var distancia := 48.0
+	for setor: Dictionary in _setores.values():
+		for objeto: Node in setor.atores.get_children():
+			if objeto is RecursoVale and not objeto.colhido:
+				var d: float = ponto.distance_to(objeto.global_position)
+				if d < distancia:
+					distancia = d
+					melhor = objeto
+	return melhor

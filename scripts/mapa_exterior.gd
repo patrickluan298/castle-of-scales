@@ -28,6 +28,16 @@ const MARCOS_VALE := [
 	{"ponto": Vector2(860, 2280), "texto": "Floresta dos Sussurros — acesso ainda fechado"},
 ]
 const CLAREIRA_VALE := Vector2(570, 1870)
+const CLAREIRA_ERVAS := Vector2(1060, 1820)
+const RECURSOS_VALE := [
+	{"setor": PINHAL, "id": &"erva_01", "item": "erva", "ponto": Vector2(530, 1870)},
+	{"setor": PINHAL, "id": &"erva_02", "item": "erva", "ponto": Vector2(1040, 1820)},
+	{"setor": PINHAL, "id": &"cogumelo_01", "item": "cogumelo", "ponto": Vector2(615, 1905)},
+	{"setor": PINHAL, "id": &"fruta_01", "item": "fruta", "ponto": Vector2(690, 1810)},
+	{"setor": PINHAL, "id": &"galho_01", "item": "galho", "ponto": Vector2(880, 2110)},
+	{"setor": PINHAL, "id": &"pedra_01", "item": "pedra", "ponto": Vector2(810, 2250)},
+	{"setor": CRUZAMENTO, "id": &"pedra_oeste", "item": "pedra", "ponto": Vector2(-310, 1330)},
+]
 
 const SETORES := {
 	QUINTAL: {"limites": Rect2(0, 0, 1536, 1024), "area": FORA, "cena": "res://scenes/arredores_de_kiro.tscn"},

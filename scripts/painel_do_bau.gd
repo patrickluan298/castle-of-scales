@@ -5,6 +5,7 @@ signal transferencia_solicitada(pegar: bool, indice: int)
 
 const Inventario := preload("res://scripts/inventario.gd")
 const ESPADA := preload("res://assets/sprites/characters/kiro/128/ataque-espada/espada-base-128.png")
+const ArteRecurso := preload("res://scripts/arte_recurso.gd")
 const TEXTURA_POCAO := preload("res://assets/sprites/items/pocao-de-cura.tres")
 const ANIMACAO_BAU := preload("res://assets/sprites/items/bau/bau-animacoes.tres")
 const COLUNAS := 10
@@ -199,7 +200,10 @@ func _desenhar_espaco(indice: int) -> void:
 		if indice >= Inventario.ESPACOS_BAU and _equipada:
 			draw_circle(rect.position + Vector2(12, 12), 4, Color("#c8e69d"), true, -1.0, true)
 	else:
-		draw_texture_rect(TEXTURA_POCAO, Rect2(centro - Vector2(16, 26), Vector2(32, 48)), false)
+		if item["item"] == Inventario.INFUSAO:
+			draw_texture_rect(TEXTURA_POCAO, Rect2(centro - Vector2(16, 26), Vector2(32, 48)), false)
+		else:
+			ArteRecurso.desenhar(self, item["item"], centro, 1.6)
 		var quantidade := "×%d" % item["quantidade"]
 		var ponto := rect.end - Vector2(8 + _fonte.get_string_size(quantidade, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x, 7)
 		draw_string_outline(_fonte, ponto, quantidade, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, ESCURO)
@@ -216,7 +220,7 @@ func _desenhar_rodape() -> void:
 			if not esta_no_bau and _equipada:
 				texto += " · Equipada"
 		else:
-			texto = "%s ×%d" % [Inventario.NOME_POCAO, item["quantidade"]]
+			texto = "%s ×%d" % [Inventario.nome(item["item"]), item["quantidade"]]
 		var acao := "Pegar" if esta_no_bau else "Guardar"
 		if not _toque:
 			acao += " · Enter"
