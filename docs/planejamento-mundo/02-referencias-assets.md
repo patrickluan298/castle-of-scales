@@ -1,9 +1,7 @@
 # Referências e catálogo (PLN-002–005, PLN-012–013)
 
 ## Origem e limitação
-A pasta ~/Projetos/github/referencias/mapas é local e não foi encontrada na árvore do repositório. A inspeção abaixo é de nomes e referências no código, não uma análise visual dos PNGs. Nenhuma referência externa foi presumida.
-
-Inventário a preencher para cada imagem local (inclusive subpastas): caminho relativo, SHA-256, largura×altura, região/sub-região, perspectiva, paleta, materiais, vegetação, caminhos, iluminação, POIs, recortes úteis, uso permitido/licença, decisão (reutilizar/adaptar/rejeitar) e justificativa. Registrar contagem total e cobertura; imagens rejeitadas também constam. Preservar originais.
+11 imagens fornecidas pelo usuário foram analisadas; ver [catálogo visual](06-catalogo-visual.md) para metadados, classificação e decisões individuais. Pasta local não acessada; cobertura limitada aos anexos. Recursos do repositório abaixo identificados por nomes e código, sem inspeção visual completa. Licenças das referências não verificadas: inspiração apenas.
 
 ## Recursos existentes
 Raiz: assets/sprites/environments/mundo/. Confirmar aparência, dimensões e transparência antes de reaproveitar.
@@ -20,7 +18,7 @@ Raiz: assets/sprites/environments/mundo/. Confirmar aparência, dimensões e tra
 | boneco-de-treino.png, fogueira-64.png | objetos existentes | preservar; avaliar fogueira fora da casa |
 
 ## Lacunas candidatas
-Dimensões propostas, não medidas; referências locais pendentes para cada linha. PNG RGBA para objetos e atlas com transparência quando necessária. Animações em folhas separadas.
+Dimensões propostas, não medidas; referências vinculadas abaixo; medidas finais pendentes. PNG RGBA para objetos e atlas com transparência quando necessária. Animações em folhas separadas.
 
 | Região | Nome sugerido | Dimensão base | Animação |
 |---|---|---|---|
@@ -41,3 +39,16 @@ Dimensões propostas, não medidas; referências locais pendentes para cada linh
 
 ## Padrão de assets
 Perspectiva superior em três quartos, luz superior coerente, escala pelo personagem renderizado, contornos legíveis, paleta regional coerente; sem sombra externa embutida quando dinâmica. Tiles sem bordas perceptíveis, cantos internos/externos e variantes; atlas com padding, nearest, âncora de chão, colisão na base; copa independente quando necessário. Validar em zoom real, dia/noite e emenda de página antes de aprovar. Registrar origem e licença; não publicar referências locais indiscriminadamente.
+
+## Vínculo adicional de recursos e referências
+| Referências | Assets originais a produzir | Destino |
+|---|---|---|
+| REF-008 | portal-fortificado, ameias, hera | entrada |
+| REF-009 | copas-densas, troncos-retorcidos, raizes | coração/profunda |
+| REF-001/010 | arvore-ancestral, abertura, degraus, lanterna, vagalumes | clareira |
+| REF-004 | ponte-pedra, pilares, espuma, agua-corrente, margens | rio |
+| REF-003/007 | arcos, colunas, torre-circular, entulho, hera | ruínas |
+| REF-002/005 | passarela-madeira, postes-corda, casas-abandonadas, poco, nevoa | pântano/povoado |
+| REF-011 | penhasco, boca-caverna, trilha-bifurcada | montanhas |
+| REF-006 | abobadas, piso-rachado, velas, pilares | ruínas subterrâneas/santuário |
+| Sem referência direta | cristais, minas, abismos, criaturas, arena | cavernas; direção original pendente |

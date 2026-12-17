@@ -15,7 +15,7 @@ Coordenadas globais em pixels Godot: +X leste, +Y sul. Base de 32 px por tile e 
 Nota: cruzamento em (768,1290); saída do quintal em (768,1024). Preservar as nove passagens, incluindo regras treino, sentinela e abrigo. Não abrir atalhos que contornem progressão.
 
 ## Reserva conceitual para expansão (não implementada)
-Retângulos alinhados em 256 px, sem sobrepor setores atuais. Sujeitos a validação das referências.
+Retângulos predominantemente alinhados em 256 px (entrada inicia na divisa existente de 2368), sem sobrepor setores atuais. Revisados conceitualmente com as 11 referências; sujeitos a aprovação e testes.
 | Setor candidato | X inicial–final | Y inicial–final | Conexão proposta |
 |---|---|---|---|
 | entrada da floresta | 0–1536 | 2368–3072 | pinhal, ponto (768,2368) |
@@ -55,3 +55,12 @@ graph TD
 ```
 
 Cavernas: espaço separado por identificador de andar (proposta -1 superiores/cristais/minas; -2 inundadas/profundas; -3 santuário/chefe). Cada entrada associa ID de passagem, posição de chegada, orientação e retorno; não adicionar coordenadas subterrâneas ao retângulo exterior. Definir dimensões após protótipo de câmaras e referências. Continuidade de túneis em cada andar; mudança de andar pode usar transição curta. Planejar rotas alternativas com retorno seguro.
+
+## Marcos geográficos derivados das referências
+- Entrada: portal fortificado original (REF-008) após a divisa sul do pinhal; não alterar quintal nem regras atuais.
+- Coração/ rio: ponte de pedra (REF-004) como travessia principal, com retorno seguro. Curso do rio a definir no level design.
+- Ruínas: santuário com arcos (REF-003) e torre circular (REF-007), em clareiras distintas dentro da reserva oeste.
+- Árvore ancestral: abertura e acesso frontal (REF-001/010), com ramificações ao redor; possível passagem opcional.
+- Pântano opcional: ponte de madeira e povoado abandonado (REF-002/005), em reserva sudoeste, sem substituir rota principal.
+- Floresta profunda: trilhas sob copas (REF-009), conectadas ao paredão e à entrada da caverna (REF-011).
+- Subterrâneo: corredor construído (REF-006) em ruínas/santuário; cavernas naturais, cristais e minas continuam propostas não ilustradas diretamente.
