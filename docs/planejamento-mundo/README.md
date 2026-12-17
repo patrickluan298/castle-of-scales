@@ -1,6 +1,6 @@
 # Épico 01 — Análise e planejamento da expansão
 
-Base auditada: cb043cbca95618558afa1b4e8350d2772db92e51 (origin/desenvolvimento). Escopo exclusivamente documental; casa de Kiro, quintal, cenas, recursos e scripts existentes não serão alterados nesta etapa. A casa permanece como está também nas propostas de expansão.
+Base auditada: cb043cbca95618558afa1b4e8350d2772db92e51 (origin/desenvolvimento). Escopo exclusivamente documental; casa de Kiro, quintal, cenas, recursos e scripts existentes não serão alterados nesta etapa. Diretriz corrigida: reutilizar a casa de Kiro existente como ponto inicial único do mundo; não criar outra casa de Kiro. O Épico 03 permanece no escopo e permite adaptações de integração na casa e nos arredores, preservando identidade e funcionalidades.
 
 ## Entregáveis
 - [Diagnóstico técnico](01-diagnostico.md)

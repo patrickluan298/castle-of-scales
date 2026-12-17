@@ -1,6 +1,6 @@
 # Identidade visual e progressão (PLN-010–011)
 
-Toda a expansão é proposta, não lore confirmada. Casa e quintal sem mudanças. Dificuldade relativa (não níveis numéricos até balanceamento).
+Toda a expansão é proposta, não lore confirmada. Casa e quintal existentes serão reaproveitados; adaptações de integração são permitidas, sem criar outra casa de Kiro. Dificuldade relativa (não níveis numéricos até balanceamento).
 
 | Sub-região | Arte/ambiente | Exploração e progressão |
 |---|---|---|

@@ -8,13 +8,13 @@ Raiz: assets/sprites/environments/mundo/. Confirmar aparência, dimensões e tra
 
 | Arquivos | Uso candidato | Decisão |
 |---|---|---|
-| tiles-vales.png | grama, terra, água, flores; atlas usado pelo código com células 32 px | reutilizar sem alterar arte da casa |
-| calcamento.png, pedras-do-caminho.png | caminhos | manter calçamento da propriedade; avaliar outros fora |
+| tiles-vales.png | grama, terra, água, flores; atlas usado pelo código com células 32 px | reutilizar; preservar identidade visual da casa |
+| calcamento.png, pedras-do-caminho.png | caminhos | reaproveitar calçamento da propriedade e ajustar conexões quando necessário |
 | carvalho.png, arvore.png, bosque.png | árvores e massas vegetais | avaliar variações de bosque |
 | arbusto-branco.png, arbusto-florido.png | vegetação | reutilizar na entrada da floresta |
 | rochas.png | rochas | avaliar para transição montanhosa |
-| casa.png, cercas.png, porteira.png, horta.png, jardim.png, alvenaria.png | propriedade/estruturas | preservar existentes; só reutilizar cópias ou instâncias fora |
-| arredores-de-kiro-dia.png, interior-casa-de-kiro.png | arte existente | intocáveis |
+| casa.png, cercas.png, porteira.png, horta.png, jardim.png, alvenaria.png | propriedade/estruturas | reutilizar a propriedade existente; não duplicar a casa de Kiro |
+| arredores-de-kiro-dia.png, interior-casa-de-kiro.png | arte existente | reutilizar; adaptar apenas conforme necessidade de integração |
 | boneco-de-treino.png, fogueira-64.png | objetos existentes | preservar; avaliar fogueira fora da casa |
 
 ## Lacunas candidatas

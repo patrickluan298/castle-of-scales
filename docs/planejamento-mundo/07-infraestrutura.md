@@ -20,7 +20,7 @@ A casa e o quintal de Kiro, suas cenas e arte, mantêm-se intactos. Nenhum setor
 - `Mapa.CURSOS_DE_AGUA` mantém a geometria existente. Cursos naturais sinuosos por polilinhas, travessias e colisões precisam de implementação regional; o novo contrato aceita retângulos adicionais.
 - `Progresso.registrar_estado_do_objeto(andar, setor, objeto, estado, persistir)` registra dados serializáveis. Use IDs imutáveis, não NodePaths; para lote, persistir=false e chamar salvar. Estado permanece em memória se salvar falhar, permitindo retry. Baús e sentinela existentes não foram migrados para a API.
 - `mundo.diagnostico()` devolve métricas sem alterar HUD. `Infra.perfil` e `Infra.luz` são contratos para integração futura, sem modificar ciclo atual.
-- Não confundir carregamento de páginas visuais com carregamento de cenas lógicas. Não modificar a cena do quintal, recursos de arte ou colisores existentes.
+- Não confundir carregamento de páginas visuais com carregamento de cenas lógicas. Na implementação regional, reutilizar a cena do quintal e da casa existentes. Ajustes necessários são permitidos; não criar outra casa de Kiro.
 
 ## Testes
 `bash tests/tutorial.sh` inclui nova suíte infraestrutura_mapa: índice comparado à busca exaustiva, coordenadas negativas, separação de andares, reservas sem sobreposição, perfis, água, persistência, isolamento de IDs e migração v8. A suíte anterior permanece. Executar em Linux com Godot após importação.

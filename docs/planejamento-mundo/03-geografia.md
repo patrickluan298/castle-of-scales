@@ -4,7 +4,7 @@ Coordenadas globais em pixels Godot: +X leste, +Y sul. Base de 32 px por tile e 
 
 | Setor | X inicial–final | Y inicial–final |
 |---|---|---|
-| quintal (intocável) | 0–1536 | 0–1024 |
+| quintal existente | 0–1536 | 0–1024 |
 | cruzamento | -512–2304 | 1024–1536 |
 | pinhal | 0–1536 | 1536–2368 |
 | trilha | 1536–2816 | 1536–2368 |
@@ -57,7 +57,7 @@ graph TD
 Cavernas: espaço separado por identificador de andar (proposta -1 superiores/cristais/minas; -2 inundadas/profundas; -3 santuário/chefe). Cada entrada associa ID de passagem, posição de chegada, orientação e retorno; não adicionar coordenadas subterrâneas ao retângulo exterior. Definir dimensões após protótipo de câmaras e referências. Continuidade de túneis em cada andar; mudança de andar pode usar transição curta. Planejar rotas alternativas com retorno seguro.
 
 ## Marcos geográficos derivados das referências
-- Entrada: portal fortificado original (REF-008) após a divisa sul do pinhal; não alterar quintal nem regras atuais.
+- Entrada: portal fortificado original (REF-008) após a divisa sul do pinhal; reutilizar o quintal existente e preservar regras atuais.
 - Coração/ rio: ponte de pedra (REF-004) como travessia principal, com retorno seguro. Curso do rio a definir no level design.
 - Ruínas: santuário com arcos (REF-003) e torre circular (REF-007), em clareiras distintas dentro da reserva oeste.
 - Árvore ancestral: abertura e acesso frontal (REF-001/010), com ramificações ao redor; possível passagem opcional.
